@@ -1,0 +1,15 @@
+# Données initiales (seeds)
+
+Ce dossier est réservé aux scripts qui pourront peupler une base locale avec des marques, catégories et produits de test.
+
+## État actuel
+
+Aucun seed n’est implémenté. Les 20 exemples de produits actuellement visibles sont dans `src/lib/catalog.ts`, pas dans PostgreSQL. Les offres des onglets d’accueil ont en plus une source distincte dans `src/app/page.tsx`.
+
+## Pour les développeurs
+
+Lorsqu’un seed sera ajouté, il devra pouvoir être relancé sans créer de doublons, utiliser des références clairement marquées comme exemples et ne jamais contenir de données réelles de client ou de fournisseur. Documenter ici la commande d’exécution, les dépendances et la méthode de remise à zéro non destructive.
+
+## Pour le propriétaire
+
+Ce dossier ne permet pas encore de charger ou modifier le catalogue. Les prix affichés restent ceux des exemples codés dans le front-end.
