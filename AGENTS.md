@@ -1,3 +1,22 @@
+# AGENTS.md — DispoceJour.fr
+
+## Aperçu du projet
+Application web **DispoceJour.fr** construite avec **Next.js (App Router)**, **TypeScript** et **PostgreSQL**, issue de l'intégration de `Dispocejour.html`.
+
+## Architecture
+- `src/app/` : routes App Router (`layout.tsx`, `page.tsx`, `globals.css`, `api/health/route.ts`)
+- `src/components/layout/` : composants structurels (`Header.tsx`, `Footer.tsx`)
+- `src/lib/` : accès base de données (`db.ts`) et utilitaires (`utils.ts`)
+- `src/types/database.ts` : types TypeScript correspondant au schéma SQL
+- `database/migrations/001_init_schema.sql` : schéma relationnel initial (MCD matériel électrique, éclairage, lampes, ampoules, fournisseurs, marques, promotions, lots)
+- `public/images/` : visuels extraits (`i1.jpg` à `i13.jpg`)
+
+## Commandes utiles
+- `npm install` : installer les dépendances
+- `npm run dev` : démarrer le serveur de développement
+- `npm run lint` : vérifier la qualité du code
+- `npm run build` : compiler pour la production
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
