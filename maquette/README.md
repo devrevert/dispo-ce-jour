@@ -1,0 +1,15 @@
+# Maquettes et référence HTML
+
+## Présentation
+
+`Dispocejour.html` est la maquette HTML historique du site. Elle sert de référence visuelle et fonctionnelle pour les univers, les catégories, les cartes produits, les filtres et le parcours de configuration du cylindre.
+
+## Pour les développeurs
+
+Le fichier est une maquette autonome volumineuse, et non une page importée telle quelle par Next.js. Lorsqu’une évolution est portée dans l’application, comparer les structures et comportements pertinents, puis implémenter dans `src/app/`, `src/components/` et `src/lib/`. Ne pas dupliquer tout le HTML ou son JavaScript dans les composants React.
+
+La maquette contient des données d’exemple et des règles de démonstration ; elle ne fait pas autorité pour les prix, le stock ou les conditions de vente réels. En cas de contradiction, faire valider la règle par le responsable métier.
+
+## Pour la découverte et le propriétaire
+
+Cette référence permet de comprendre l’apparence et les parcours envisagés, mais elle ne constitue ni le site de production, ni une administration, ni un catalogue fournisseur. Les pages React actuellement disponibles sont décrites dans le README racine.
