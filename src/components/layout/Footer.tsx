@@ -1,33 +1,44 @@
+import Link from "next/link";
+import Image from "next/image";
+
 export function Footer() {
   return (
     <footer className="site-footer">
       <div className="sf-in">
+        <Image
+          className="sf-logo"
+          src="/images/dispocejour-logo-monochrome.png"
+          alt=""
+          aria-hidden="true"
+          width={761}
+          height={761}
+        />
         <div className="sf-cols">
           <div>
             <h3>Catalogue</h3>
             <ul>
-              <li><a href="#hero">Électricité</a></li>
-              <li><a href="#hero">Quincaillerie - Serrurerie</a></li>
-              <li><a href="#catalogue">Promotions</a></li>
-              <li><a href="#catalogue">Déstockage</a></li>
+              <li><Link href="/catalogue/electricite">Électricité</Link></li>
+              <li><Link href="/catalogue/quincaillerie-serrurerie">Quincaillerie - Serrurerie</Link></li>
+              <li><Link href="/promotions">Promotions</Link></li>
+              <li><Link href="/catalogue/destockage">Déstockage</Link></li>
             </ul>
           </div>
           <div>
             <h3>Aide</h3>
             <ul>
-              <li><a href="#services">Nous contacter</a></li>
-              <li><a href="#services">Suivi de commande</a></li>
-              <li><a href="#services">Livraison et retrait</a></li>
-              <li><a href="#services">Retours et garanties</a></li>
+              <li><Link href="/contact">Nous contacter</Link></li>
+              <li><Link href="/suivi-commande">Suivi de commande</Link></li>
+              <li><Link href="/livraison-retrait">Livraison et retrait</Link></li>
+              <li><Link href="/retours-garanties">Retours et garanties</Link></li>
             </ul>
           </div>
           <div>
             <h3>Informations</h3>
             <ul>
-              <li><a href="#apropos">Conditions générales de vente</a></li>
-              <li><a href="#apropos">Mentions légales</a></li>
-              <li><a href="#apropos">Politique de confidentialité</a></li>
-              <li><a href="#apropos">Gestion des cookies</a></li>
+              <li><Link href="/conditions-generales-vente">Conditions générales de vente</Link></li>
+              <li><Link href="/mentions-legales">Mentions légales</Link></li>
+              <li><Link href="/confidentialite">Politique de confidentialité</Link></li>
+              <li><Link href="/cookies">Gestion des cookies</Link></li>
             </ul>
           </div>
         </div>

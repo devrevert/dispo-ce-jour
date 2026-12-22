@@ -1,27 +1,31 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { PRODUCTS as CATALOG_PRODUCTS } from "@/lib/catalog";
+import { GuidedFinder } from "@/components/pages/GuidedFinder";
 
 const ELECTRICITE = [
-  { label: "Éclairage", cls: "i1", href: "#catalogue" },
-  { label: "Appareillage et tableaux électriques", cls: "i2", href: "#catalogue" },
-  { label: "Mesure et détection", cls: "i3", href: "#catalogue" },
-  { label: "Câbles, rallonges et multiprises", cls: "i4", href: "#catalogue" },
-  { label: "Conduits et cheminement", cls: "i5", href: "#catalogue" },
-  { label: "Consommable", cls: "i6", href: "#catalogue" },
+  { label: "Éclairage", cls: "i1", href: "/catalogue/eclairage" },
+  { label: "Appareillage et tableaux électriques", cls: "i2", href: "/catalogue/appareillage" },
+  { label: "Mesure et détection", cls: "i3", href: "/catalogue/mesure" },
+  { label: "Câbles, rallonges et multiprises", cls: "i4", href: "/catalogue/cables" },
+  { label: "Conduits et cheminement", cls: "i5", href: "/catalogue/conduits" },
+  { label: "Consommable", cls: "i6", href: "/catalogue/consommable" },
 ];
 
 const QUINCAILLERIE = [
-  { label: "Équipements de portes et fenêtres", cls: "i7", href: "#catalogue" },
-  { label: "Serrures et verrous", cls: "i8", href: "#catalogue" },
-  { label: "Cylindres", cls: "i9", href: "#catalogue" },
-  { label: "Contrôles d’accès et protection", cls: "i10", href: "#catalogue" },
-  { label: "Portails, garage et ferrures", cls: "i11", href: "#catalogue" },
-  { label: "Coffres et armoires à clés", cls: "i12", href: "#catalogue" },
-  { label: "Boîtes aux lettres", cls: "i13", href: "#catalogue" },
-  { label: "Agencement et ameublement", cls: "i14", href: "#catalogue" },
+  { label: "Équipements de portes et fenêtres", cls: "i7", href: "/catalogue/portes-fenetres" },
+  { label: "Serrures et verrous", cls: "i8", href: "/catalogue/serrures" },
+  { label: "Cylindres", cls: "i9", href: "/catalogue/cylindres" },
+  { label: "Contrôles d’accès et protection", cls: "i10", href: "/catalogue/controle-acces" },
+  { label: "Portails, garage et ferrures", cls: "i11", href: "/catalogue/portails" },
+  { label: "Coffres et armoires à clés", cls: "i12", href: "/catalogue/coffres" },
+  { label: "Boîtes aux lettres", cls: "i13", href: "/catalogue/boites-lettres" },
+  { label: "Agencement et ameublement", cls: "i14", href: "/catalogue/agencement" },
 ];
 
 const PRODUCT_TABS = [
@@ -84,12 +88,13 @@ const REVIEWS = [
 ];
 
 export default function HomePage() {
+  const router = useRouter();
   const [openZone, setOpenZone] = useState<"l" | "r" | null>(null);
   const [menuCollapsed, setMenuCollapsed] = useState(false);
-  const [searchTerm, setSearchTerm] = useState("");
   const [activeTab, setActiveTab] = useState<ProductTab>("populaire");
   const [showAbout, setShowAbout] = useState(false);
   const [showToTop, setShowToTop] = useState(false);
+  const [showFinder, setShowFinder] = useState(false);
 
   useEffect(() => {
     let lastY = window.scrollY;
@@ -116,16 +121,12 @@ export default function HomePage() {
     .join(" ");
 
   const handleSearch = (query: string) => {
-    setSearchTerm(query);
     if (query) {
-      document.querySelector("#catalogue")?.scrollIntoView({ behavior: "smooth" });
+      router.push(`/recherche?q=${encodeURIComponent(query)}`);
     }
   };
 
-  const visibleProducts = PRODUCTS[activeTab].filter((product) =>
-    !searchTerm ||
-    `${product.name} ${activeTab}`.toLowerCase().includes(searchTerm.toLowerCase()),
-  );
+  const visibleProducts = PRODUCTS[activeTab];
 
   return (
     <>
@@ -144,20 +145,17 @@ export default function HomePage() {
           <h1 className="zt">Électricité</h1>
           <div className="tiles">
             {ELECTRICITE.map((tile) => (
-              <a
+              <Link
                 key={tile.label}
                 href={tile.href}
                 className={`tile ${tile.cls}`}
               >
                 <span className="name">{tile.label}</span>
-              </a>
+              </Link>
             ))}
-            <a
-              href="#catalogue"
-              className="tile all"
-            >
+            <Link href="/catalogue/electricite" className="tile all">
               <span className="name">Tout voir l&apos;électricité →</span>
-            </a>
+            </Link>
           </div>
         </section>
 
@@ -168,13 +166,13 @@ export default function HomePage() {
           <h2 className="zt">Quincaillerie - Serrurerie</h2>
           <div className="tiles">
             {QUINCAILLERIE.map((tile) => (
-              <a
+              <Link
                 key={tile.label}
                 href={tile.href}
                 className={`tile ${tile.cls}`}
               >
                 <span className="name">{tile.label}</span>
-              </a>
+              </Link>
             ))}
           </div>
         </section>
@@ -233,12 +231,13 @@ export default function HomePage() {
           <div className="vit-wrap">
             <div className="vit-grid">
               {visibleProducts.map((product) => {
+                const storeProduct = CATALOG_PRODUCTS.find((item) => item.name === product.name);
                 const discount = product.oldPrice
                   ? Math.round((1 - product.price / product.oldPrice) * 100)
                   : 0;
                 return (
                   <article className="vc" key={product.name}>
-                    <div className="vc-ph">
+                    <div className={`vc-ph${storeProduct ? ` product-category-${storeProduct.category}` : ""}`}>
                       <span className="vc-tag">{activeTab}</span>
                       {product.badge && (
                         <span className={`vc-b ${product.badge === "A++" ? "eco" : ""}`}>{product.badge}</span>
@@ -259,7 +258,12 @@ export default function HomePage() {
                       </span>
                       <span>{product.reviews} avis</span>
                     </div>
-                    <a className="vc-btn" href="#apropos">Voir le produit</a>
+                    <Link
+                      className="vc-btn"
+                      href={storeProduct ? `/produit/${storeProduct.id}` : `/catalogue/${activeTab === "destockage" ? "destockage" : "tout"}`}
+                    >
+                      Voir le produit
+                    </Link>
                   </article>
                 );
               })}
@@ -317,15 +321,16 @@ export default function HomePage() {
 
       <section className="xfint" id="services" aria-label="Filtre intelligent">
         <div className="xfband">
-          <h2>Besoin d&apos;un accompagnement sur-mesure ? Utilisez notre filtre intelligent.</h2>
-          <button className="xgo" type="button">Commencer</button>
+          <h2>Besoin d&apos;aide pour trouver un produit ? Utilisez notre filtre intelligent.</h2>
+          <button className="xgo" type="button" onClick={() => setShowFinder(true)}>Commencer</button>
         </div>
         <div className="xfdesc">
-          <p>Notre filtre intelligent analyse votre projet, vos contraintes techniques et vos délais pour vous aider à trouver rapidement le produit adapté.</p>
+          <p>Choisissez votre univers et votre famille de produits, puis affinez votre sélection selon les caractéristiques disponibles.</p>
         </div>
       </section>
 
       <Footer />
+      {showFinder && <GuidedFinder onClose={() => setShowFinder(false)} />}
 
       <button
         className={`totop ${showToTop ? "show" : ""}`}

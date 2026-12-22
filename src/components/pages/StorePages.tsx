@@ -1,0 +1,645 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { Footer } from "@/components/layout/Footer";
+import { Header } from "@/components/layout/Header";
+import { CylinderConfigurator } from "@/components/pages/CylinderConfigurator";
+import {
+  CATEGORIES,
+  INFORMATION_PAGES,
+  PRODUCTS,
+  type StoreProduct,
+} from "@/lib/catalog";
+
+interface StorePagesProps {
+  route: string;
+  query: string;
+}
+
+interface CartLine {
+  id: string;
+  name: string;
+  price?: number;
+  quantity: number;
+  details?: string;
+  priceNote?: string;
+  delivery?: string;
+}
+
+const ELECTRIC_CATEGORIES = ["eclairage", "appareillage", "mesure", "cables", "conduits", "consommable"];
+const LOCK_CATEGORIES = ["portes-fenetres", "serrures", "cylindres", "controle-acces", "portails", "coffres", "boites-lettres", "agencement"];
+const CATEGORY_FILTERS: Record<string, string[]> = {
+  eclairage: ["Culot", "Technologie", "Forme", "Dimmable", "Connectivité"],
+  cylindres: ["Forme", "Sécurité", "Finition"],
+  serrures: ["Type", "Marque"],
+  appareillage: ["Type", "Calibre"],
+};
+const CATEGORY_BANNERS: Record<string, [string, string]> = {
+  catalogue: ["Trouvez ce qu’il vous faut, dès aujourd’hui", "Parcourez notre sélection de produits."],
+  electricite: ["Trouvez l’équipement électrique qu’il vous faut", "Recherche guidée, étape par étape."],
+  quincaillerie: ["Trouvez la quincaillerie et la serrurerie qu’il vous faut", "Recherche guidée, étape par étape."],
+  eclairage: ["Trouvez la lumière qu’il vous faut !", "Recherche guidée, étape par étape pour illuminer chaque espace."],
+  cylindres: ["Trouvez et configurez votre cylindre idéal", "Recherche guidée, étape par étape pour sécuriser vos accès sans erreur."],
+  appareillage: ["Trouvez et composez votre installation électrique", "Recherche guidée, étape par étape."],
+  mesure: ["Trouvez le bon appareil de mesure", "Recherche guidée, étape par étape."],
+  cables: ["Trouvez le câble ou la rallonge qu’il vous faut", "Recherche guidée, étape par étape."],
+  conduits: ["Trouvez le bon cheminement pour vos câbles", "Recherche guidée, étape par étape."],
+  consommable: ["Trouvez vos consommables en quelques clics", "Recherche guidée, étape par étape."],
+  "portes-fenetres": ["Équipez vos portes et fenêtres", "Recherche guidée, étape par étape."],
+  serrures: ["Trouvez la serrure qui vous protège", "Recherche guidée, étape par étape."],
+  "controle-acces": ["Trouvez votre contrôle d’accès", "Recherche guidée, étape par étape."],
+  portails: ["Trouvez l’équipement de votre portail", "Recherche guidée, étape par étape."],
+  coffres: ["Trouvez le coffre qu’il vous faut", "Recherche guidée, étape par étape."],
+  "boites-lettres": ["Trouvez votre boîte aux lettres", "Recherche guidée, étape par étape."],
+  agencement: ["Trouvez la pièce pour votre agencement", "Recherche guidée, étape par étape."],
+};
+
+const PAGE_ALIASES: Record<string, string> = {
+  "page/conseils": "conseils",
+  "page/services": "services",
+  "page/contact": "contact",
+  "page/suivi": "suivi-commande",
+  "page/livraison": "livraison-retrait",
+  "page/retours": "retours-garanties",
+  "page/cgv": "conditions-generales-vente",
+  "page/mentions": "mentions-legales",
+  "page/confidentialite": "confidentialite",
+  "page/cookies": "cookies",
+  "page/compte": "compte",
+};
+
+function getStoredList(key: string): string[] {
+  const stored = window.localStorage.getItem(key);
+  if (!stored) return [];
+  const parsed: unknown = JSON.parse(stored);
+  if (!Array.isArray(parsed) || parsed.some((item) => typeof item !== "string")) {
+    throw new Error(`Les données locales « ${key} » ne sont pas valides.`);
+  }
+  return parsed;
+}
+
+function getStoredCart(): CartLine[] {
+  const stored = window.localStorage.getItem("dj-cart");
+  if (!stored) return [];
+  const parsed: unknown = JSON.parse(stored);
+  if (
+    !Array.isArray(parsed) ||
+    parsed.some(
+      (line) =>
+        typeof line !== "object" ||
+        line === null ||
+        typeof line.id !== "string" ||
+        typeof line.name !== "string" ||
+        typeof line.quantity !== "number" ||
+        (line.price !== undefined && typeof line.price !== "number") ||
+        (line.details !== undefined && typeof line.details !== "string") ||
+        (line.priceNote !== undefined && typeof line.priceNote !== "string") ||
+        (line.delivery !== undefined && typeof line.delivery !== "string"),
+    )
+  ) {
+    throw new Error("Les données locales du panier ne sont pas valides.");
+  }
+  return parsed as CartLine[];
+}
+
+function saveCart(cart: CartLine[]) {
+  window.localStorage.setItem("dj-cart", JSON.stringify(cart));
+  window.localStorage.setItem("dj-cart-count", String(cart.reduce((sum, line) => sum + line.quantity, 0)));
+  window.dispatchEvent(new Event("dj-cart-update"));
+}
+
+function formatPrice(price?: number) {
+  return price === undefined
+    ? "Prix à confirmer"
+    : `${price.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+}
+
+function productHref(product: StoreProduct) {
+  return `/produit/${product.id}`;
+}
+
+function ProductCard({
+  product,
+  isFavorite,
+  onToggleFavorite,
+}: {
+  product: StoreProduct;
+  isFavorite: boolean;
+  onToggleFavorite: (id: number) => void;
+}) {
+  const discount = product.oldPrice
+    ? Math.round((1 - (product.price ?? 0) / product.oldPrice) * 100)
+    : 0;
+
+  return (
+    <article className="vc">
+      <div className={`vc-ph product-category-${product.category}${product.category === "cylindres" ? " has-artwork" : ""}`}>
+        {product.category === "cylindres" && <CylinderArtwork product={product} />}
+        {product.tag && <span className={`vc-tag ${product.tag === "Populaire" ? "popular" : "new"}`}>{product.tag}</span>}
+        {product.badge && <span className="vc-b">{product.badge}</span>}
+        {discount > 0 && <span className="vc-off">-{discount}%</span>}
+        <button
+          className="favorite-toggle"
+          type="button"
+          aria-label={isFavorite ? "Retirer des favoris" : "Ajouter aux favoris"}
+          aria-pressed={isFavorite}
+          onClick={() => onToggleFavorite(product.id)}
+        >
+          {isFavorite ? "♥" : "♡"}
+        </button>
+      </div>
+      <h3 className="vc-n">{product.name}</h3>
+      <div className="vc-from">à partir de</div>
+      <div className={`vc-p ${product.price === undefined ? "tbd" : ""}`}>
+        {formatPrice(product.price)}
+        {product.oldPrice !== undefined && <s>{formatPrice(product.oldPrice)}</s>}
+      </div>
+      <div className="vc-r">
+        <span className="vc-st" style={{ "--p": `${(product.rating / 5) * 100}%` } as React.CSSProperties} aria-label={`${product.rating} sur 5`}>
+          ★★★★★
+        </span>
+        <span>{product.reviews} avis</span>
+      </div>
+      <Link className="vc-btn" href={productHref(product)}>Voir le produit</Link>
+    </article>
+  );
+}
+
+function CylinderArtwork({ product }: { product: StoreProduct }) {
+  const tints = ["#E8EEF1", "#F3F5F6", "#FDF1DC", "#FFF6D1"];
+  const tint = tints[product.id % tints.length];
+  return (
+    <svg viewBox="0 0 120 134" role="img" aria-label={`${product.name} (visuel provisoire)`}>
+      <rect width="120" height="134" rx="8" fill="#F3F5F6" />
+      <rect x="15" y="12" width="90" height="106" rx="10" fill={tint} />
+      <rect x="22" y="49" width="76" height="29" rx="6" fill="#C9D0D4" stroke="#8A9298" strokeWidth="3" />
+      <circle cx="45" cy="63" r="9" fill="#8A9298" />
+      <rect x="42" y="60" width="6" height="9" fill="#23282C" />
+      <rect x="64" y="53" width="28" height="21" fill="#E3E8EB" />
+      <text x="60" y="111" textAnchor="middle" fontSize="7" fill="#5B676D">DCJ-CYL-{product.id}</text>
+    </svg>
+  );
+}
+
+export function StorePages({ route: rawRoute, query }: StorePagesProps) {
+  const router = useRouter();
+  const route = PAGE_ALIASES[rawRoute] ?? rawRoute;
+  const [cart, setCart] = useState<CartLine[]>([]);
+  const [favorites, setFavorites] = useState<string[]>([]);
+  const [storageMessage, setStorageMessage] = useState("");
+  const [pageMessage, setPageMessage] = useState("");
+  const [quantity, setQuantity] = useState(1);
+  const [activeFilters, setActiveFilters] = useState<Record<string, string>>({});
+  const [catalogPage, setCatalogPage] = useState(0);
+  const [menuCollapsed, setMenuCollapsed] = useState(false);
+
+  useEffect(() => {
+    try {
+      setCart(getStoredCart());
+      setFavorites(getStoredList("dj-favorites"));
+    } catch (error) {
+      if (!(error instanceof SyntaxError) && !(error instanceof Error)) throw error;
+      setStorageMessage(`${error.message} Vous pouvez vider le panier ou les favoris depuis leur page.`);
+    }
+  }, []);
+
+  useEffect(() => {
+    setActiveFilters({});
+    setCatalogPage(0);
+  }, [route]);
+
+  useEffect(() => {
+    let lastY = window.scrollY;
+    const handleScroll = () => {
+      const currentY = window.scrollY;
+      if (currentY > 120 && currentY > lastY) {
+        setMenuCollapsed(true);
+      } else if (currentY < lastY - 8 || currentY < 80) {
+        setMenuCollapsed(false);
+      }
+      lastY = currentY;
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  const toggleFavorite = (id: number) => {
+    const key = String(id);
+    const next = favorites.includes(key)
+      ? favorites.filter((favorite) => favorite !== key)
+      : [...favorites, key];
+    window.localStorage.setItem("dj-favorites", JSON.stringify(next));
+    setFavorites(next);
+  };
+
+  const addToCart = (product: StoreProduct) => {
+    const id = `product-${product.id}`;
+    const existing = cart.find((line) => line.id === id);
+    const next = existing
+      ? cart.map((line) => line.id === id ? { ...line, quantity: line.quantity + quantity } : line)
+      : [...cart, { id, name: product.name, price: product.price, quantity }];
+    saveCart(next);
+    setCart(next);
+    setPageMessage("Article ajouté au panier.");
+  };
+
+  const updateCart = (next: CartLine[]) => {
+    saveCart(next);
+    setCart(next);
+  };
+
+  const displayedProducts = useMemo(() => {
+    if (route === "promotions" || route === "catalogue/destockage") {
+      return PRODUCTS.filter((product) => product.oldPrice !== undefined);
+    }
+    if (route === "catalogue" || route === "catalogue/tout") return PRODUCTS;
+    const slug = route.startsWith("catalogue/") ? route.split("/")[1] : "";
+    if (slug === "electricite") return PRODUCTS.filter((product) => ELECTRIC_CATEGORIES.includes(product.category));
+    if (slug === "quincaillerie-serrurerie" || slug === "quincaillerie") {
+      return PRODUCTS.filter((product) => LOCK_CATEGORIES.includes(product.category));
+    }
+    return PRODUCTS.filter((product) => product.category === slug);
+  }, [route]);
+
+  const searchResults = query
+    ? PRODUCTS.filter((product) =>
+        `${product.name} ${product.category} ${Object.values(product.attributes ?? {}).join(" ")}`.toLocaleLowerCase("fr-FR").includes(query.toLocaleLowerCase("fr-FR")),
+      )
+    : displayedProducts;
+
+  const updateFilter = (name: string, value: string) => {
+    setActiveFilters((current) => ({ ...current, [name]: value }));
+    setCatalogPage(0);
+  };
+
+  const renderProducts = (products: StoreProduct[]) => (
+    products.length ? (
+      <div className="vit-grid">
+        {products.map((product) => (
+          <ProductCard
+            key={product.id}
+            product={product}
+            isFavorite={favorites.includes(String(product.id))}
+            onToggleFavorite={toggleFavorite}
+          />
+        ))}
+      </div>
+    ) : <p>Aucun produit ne correspond à cette sélection.</p>
+  );
+
+  const renderCatalog = () => {
+    const slug = route.startsWith("catalogue/") ? route.split("/")[1] : "";
+    const rootCategory = CATEGORIES.find((category) => category.slug === slug);
+    const isPromotionRoute = route === "promotions" || route.endsWith("destockage");
+    const title = isPromotionRoute ? "Promotions et déstockage" : rootCategory?.name ?? "Catalogue";
+    const childSlugs = slug === "electricite"
+      ? ELECTRIC_CATEGORIES
+      : slug === "quincaillerie-serrurerie" || slug === "quincaillerie"
+        ? LOCK_CATEGORIES
+        : [];
+    const children = childSlugs.map((childSlug) => CATEGORIES.find((category) => category.slug === childSlug)).filter((category) => category !== undefined);
+    const parentCategory = CATEGORIES.find((category) => category.children.some((child) => child === slug));
+    const bannerKey = slug === "quincaillerie-serrurerie" ? "quincaillerie" : slug || "catalogue";
+    const banner = CATEGORY_BANNERS[bannerKey] ?? [`Trouvez votre bonheur : ${title}`, "Recherche guidée, étape par étape."];
+    const productsForFilters = query
+      ? displayedProducts.filter((product) =>
+          `${product.name} ${product.category} ${Object.values(product.attributes ?? {}).join(" ")}`.toLocaleLowerCase("fr-FR").includes(query.toLocaleLowerCase("fr-FR")),
+        )
+      : displayedProducts;
+    const availableAttributes = Array.from(new Set(productsForFilters.flatMap((product) => Object.keys(product.attributes ?? {}))));
+    const preferredFilters = CATEGORY_FILTERS[slug] ?? [];
+    const filterLabels = [
+      ...preferredFilters.filter((label) => availableAttributes.includes(label)),
+      ...availableAttributes.filter((label) => !preferredFilters.includes(label)),
+    ];
+    const optionsByFilter = filterLabels.map((label) => ({
+      label,
+      options: Array.from(new Set(productsForFilters.map((product) => product.attributes?.[label]).filter((value): value is string => Boolean(value)))),
+    })).filter((filter) => filter.options.length > 0);
+    const priceOptions = [
+      { value: "under-20", label: "Moins de 20 €" },
+      { value: "20-50", label: "20 à 50 €" },
+      { value: "over-50", label: "Plus de 50 €" },
+    ];
+    const visibleProducts = productsForFilters.filter((product) =>
+      optionsByFilter.every(({ label }) => {
+        const selected = activeFilters[label];
+        return !selected || product.attributes?.[label] === selected;
+      }) &&
+      (!activeFilters.Prix || (
+        product.price !== undefined &&
+        (activeFilters.Prix === "under-20"
+          ? product.price < 20
+          : activeFilters.Prix === "over-50"
+            ? product.price > 50
+            : product.price >= 20 && product.price <= 50)
+      )),
+    );
+
+    return (
+      <>
+        <nav className="xhome" aria-label="Retour à l’accueil">
+          <Link href="/">⌂ Revenir à l’accueil</Link>
+          {parentCategory && <Link className="back" href={`/catalogue/${parentCategory.slug}`}>← Retour : {parentCategory.name}</Link>}
+        </nav>
+        {isPromotionRoute ? (
+          <div className="xpg"><h1>{title}</h1></div>
+        ) : (
+          <>
+            <div className="xpg top">
+              <nav className="xcrumb" aria-label="Fil d’Ariane">
+                <Link href="/">Accueil</Link> <span aria-hidden="true">/</span> <Link href="/catalogue">Catalogue</Link>
+                {rootCategory && <> <span aria-hidden="true">/</span> <span className="xcr">{rootCategory.name}</span></>}
+              </nav>
+            </div>
+            <section className="xban" aria-label="Recherche guidée">
+              <h1>{banner[0]}</h1>
+              <p>{banner[1]}</p>
+              <button
+                className="xgo"
+                type="button"
+                onClick={() => {
+                  if (slug === "cylindres") {
+                    router.push("/configurateur-cylindre");
+                    return;
+                  }
+                  const targetId = children.length ? "xsubs" : "xfilters";
+                  const target = document.getElementById(targetId);
+                  target?.scrollIntoView({ behavior: "smooth", block: "center" });
+                  target?.querySelector<HTMLElement>("a, summary")?.focus({ preventScroll: true });
+                }}
+              >
+                Commencer
+              </button>
+            </section>
+          </>
+        )}
+        <div className="xpg body">
+        {children.length > 0 && (
+          <div className="xsubs">
+            {children.map((category) => (
+              <Link className="xsub" key={category.slug} href={`/catalogue/${category.slug}`}>
+                <span className={`category-visual ${category.slug}`} aria-hidden="true" />
+                {category.name}
+                <small>Voir les produits</small>
+              </Link>
+            ))}
+          </div>
+        )}
+        <section className="xtop" id="xfilters" aria-label="Filtres du catalogue">
+            <div className="xfl" role="group" aria-label="Filtres">
+              {optionsByFilter.map(({ label, options }) => (
+                <details className={`xchip${activeFilters[label] ? " on" : ""}`} key={label}>
+                  <summary>{label}</summary>
+                  <div>
+                    <label>
+                      <input
+                        type="radio"
+                        name={`filter-${slug}-${label}`}
+                        checked={!activeFilters[label]}
+                        onChange={() => updateFilter(label, "")}
+                      />
+                      Tous
+                    </label>
+                    {options.map((option) => (
+                      <label key={option}>
+                        <input
+                          type="radio"
+                          name={`filter-${slug}-${label}`}
+                          checked={activeFilters[label] === option}
+                          onChange={() => updateFilter(label, option)}
+                        />
+                        {option}
+                      </label>
+                    ))}
+                  </div>
+                </details>
+              ))}
+              {productsForFilters.length > 0 && (
+                <details className={`xchip${activeFilters.Prix ? " on" : ""}`}>
+                  <summary>Prix</summary>
+                  <div>
+                    <label>
+                      <input
+                        type="radio"
+                        name={`filter-${slug}-price`}
+                        checked={!activeFilters.Prix}
+                        onChange={() => updateFilter("Prix", "")}
+                      />
+                      Tous
+                    </label>
+                    {priceOptions.map((option) => (
+                      <label key={option.value}>
+                        <input
+                          type="radio"
+                          name={`filter-${slug}-price`}
+                          checked={activeFilters.Prix === option.value}
+                          value={option.value}
+                          onChange={() => updateFilter("Prix", option.value)}
+                        />
+                        {option.label}
+                      </label>
+                    ))}
+                  </div>
+                </details>
+              )}
+              {Object.values(activeFilters).some(Boolean) && (
+                <button className="xbtn alt" type="button" onClick={() => { setActiveFilters({}); setCatalogPage(0); }}>Effacer les filtres</button>
+              )}
+            </div>
+          </section>
+        <div className="xres">
+          <p className="xcount">{visibleProducts.length} produit{visibleProducts.length === 1 ? "" : "s"}</p>
+          {renderProducts(visibleProducts.slice(catalogPage * 8, catalogPage * 8 + 8))}
+          {visibleProducts.length > 8 && (
+            <nav className="xnav" aria-label="Pages de résultats">
+              <button type="button" aria-label="Page précédente" disabled={catalogPage === 0} onClick={() => setCatalogPage((current) => Math.max(0, current - 1))}>←</button>
+              <span>Page {catalogPage + 1} sur {Math.ceil(visibleProducts.length / 8)}</span>
+              <button type="button" aria-label="Page suivante" disabled={catalogPage >= Math.ceil(visibleProducts.length / 8) - 1} onClick={() => setCatalogPage((current) => Math.min(Math.ceil(visibleProducts.length / 8) - 1, current + 1))}>→</button>
+            </nav>
+          )}
+        </div>
+        </div>
+      </>
+    );
+  };
+
+  const renderProduct = (id: number) => {
+    const product = PRODUCTS.find((item) => item.id === id);
+    if (!product) return <div className="xpg"><h1>Produit introuvable</h1><Link className="xbtn" href="/catalogue">Retour au catalogue</Link></div>;
+    const category = CATEGORIES.find((item) => item.slug === product.category);
+
+    return (
+      <div className="xpg">
+        <nav className="xcrumb" aria-label="Fil d’Ariane">
+          <Link href="/">Accueil</Link> <span aria-hidden="true">/</span>{" "}
+          <Link href={`/catalogue/${product.category}`}>{category?.name ?? "Catalogue"}</Link>
+        </nav>
+        <div className="xprod">
+          <div className={`vc-ph product-visual product-category-${product.category}`}>
+            {product.badge && <span className="vc-b">{product.badge}</span>}
+          </div>
+          <div>
+            <h1>{product.name}</h1>
+            <div className="vc-r">
+              <span className="vc-st" style={{ "--p": `${(product.rating / 5) * 100}%` } as React.CSSProperties} aria-label={`${product.rating} sur 5`}>★★★★★</span>
+              <span>{product.reviews} avis</span>
+            </div>
+            <p>{product.description}</p>
+            <div className="vc-p">{formatPrice(product.price)}{product.oldPrice !== undefined && <s>{formatPrice(product.oldPrice)}</s>}</div>
+            {product.attributes && Object.keys(product.attributes).length > 0 && (
+              <table className="xtbl" aria-label="Caractéristiques du produit">
+                <tbody>
+                  {Object.entries(product.attributes).map(([name, value]) => (
+                    <tr key={name}><th scope="row">{name}</th><td>{value}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+            <ul className="xrec">{product.features.map((feature) => <li key={feature}>{feature}</li>)}</ul>
+            {product.category === "cylindres" ? (
+              <Link className="xbtn" href="/configurateur-cylindre">Configurer mon cylindre</Link>
+            ) : (
+              <div className="xf">
+                <label>
+                  Quantité
+                  <input type="number" min={1} max={99} value={quantity} onChange={(event) => setQuantity(Math.max(1, Math.min(99, Number(event.target.value) || 1)))} />
+                </label>
+                <button className="xbtn" type="button" onClick={() => addToCart(product)}>Ajouter au panier</button>
+              </div>
+            )}
+            <button className="morebtn" type="button" onClick={() => toggleFavorite(product.id)}>
+              {favorites.includes(String(product.id)) ? "Retirer des favoris" : "Ajouter aux favoris"}
+            </button>
+            <p role="status" aria-live="polite">{pageMessage}</p>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const renderCart = () => {
+    const knownTotal = cart.reduce((sum, line) => sum + (line.price ?? 0) * line.quantity, 0);
+    const unknownCount = cart.filter((line) => line.price === undefined).length;
+    return (
+      <div className="xpg">
+        <h1>Mon panier</h1>
+        {storageMessage && <p className="xwarn" role="alert">{storageMessage}</p>}
+        {cart.length === 0 ? (
+          <><p>Votre panier est vide.</p><Link className="xbtn" href="/catalogue">Découvrir le catalogue</Link></>
+        ) : (
+          <>
+            {cart.map((line) => (
+              <article className="xln" key={line.id}>
+                <div>
+                  <strong>{line.name}</strong>
+                  <p>{line.price === undefined ? "Prix à confirmer" : formatPrice(line.price)}</p>
+                  {line.details && <p>{line.details}</p>}
+                  {line.priceNote && <p className="xwarn">{line.priceNote}</p>}
+                  {line.delivery && <p>Délai : {line.delivery}</p>}
+                </div>
+                <div className="xf">
+                  <label>
+                    Quantité
+                    <input
+                      type="number"
+                      min={1}
+                      max={99}
+                      value={line.quantity}
+                      onChange={(event) => {
+                        const value = Math.max(1, Math.min(99, Number(event.target.value) || 1));
+                        updateCart(cart.map((item) => item.id === line.id ? { ...item, quantity: value } : item));
+                      }}
+                    />
+                  </label>
+                  <button className="xbtn alt" type="button" onClick={() => updateCart(cart.filter((item) => item.id !== line.id))}>Retirer</button>
+                </div>
+              </article>
+            ))}
+            <p><strong>Total des prix connus : {formatPrice(knownTotal)}{unknownCount > 0 ? ` · ${unknownCount} article(s) à confirmer` : ""}</strong></p>
+            <button className="xbtn" type="button" onClick={() => setPageMessage("La validation de commande sera activée une fois le paiement et le système de commande raccordés.")}>Valider ma commande</button>
+            <p role="status" aria-live="polite">{pageMessage}</p>
+          </>
+        )}
+      </div>
+    );
+  };
+
+  const normalizedRoute = route.startsWith("page/") ? route : route;
+  const isCatalogRoute = normalizedRoute === "catalogue" || normalizedRoute.startsWith("catalogue/") || normalizedRoute === "promotions";
+  const productId = normalizedRoute.startsWith("produit/") ? Number(normalizedRoute.split("/")[1]) : 0;
+  const info = INFORMATION_PAGES[normalizedRoute];
+  let content;
+
+  if (isCatalogRoute) {
+    content = renderCatalog();
+  } else if (productId) {
+    content = renderProduct(productId);
+  } else if (normalizedRoute === "panier") {
+    content = renderCart();
+  } else if (normalizedRoute === "favoris") {
+    const favoriteProducts = PRODUCTS.filter((product) => favorites.includes(String(product.id)));
+    content = <div className="xpg"><h1>Mes favoris</h1>{renderProducts(favoriteProducts)}</div>;
+  } else if (normalizedRoute === "recherche") {
+    content = <div className="xpg"><h1>Résultats de recherche</h1><p>{query ? `Recherche : « ${query} »` : "Saisissez un terme dans la barre de recherche."}</p>{renderProducts(searchResults)}</div>;
+  } else if (normalizedRoute === "compte") {
+    const handleLogin = (event: FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      setPageMessage("L’espace client sera activé après la mise en place du service d’authentification.");
+    };
+    content = (
+      <div className="xpg">
+        <h1>Mon compte</h1>
+        <p>Connectez-vous pour retrouver vos commandes et vos informations client.</p>
+        <form className="account-form" onSubmit={handleLogin}>
+          <label>Adresse e-mail<input type="email" autoComplete="email" required /></label>
+          <label>Mot de passe<input type="password" autoComplete="current-password" required /></label>
+          <button className="xbtn" type="submit">Se connecter</button>
+        </form>
+        <p role="status" aria-live="polite">{pageMessage}</p>
+      </div>
+    );
+  } else if (normalizedRoute === "configurateur-cylindre") {
+    content = (
+      <CylinderConfigurator
+        onAddToCart={(lines) => {
+          const next = [...cart, ...lines];
+          saveCart(next);
+          setCart(next);
+          router.push("/panier");
+        }}
+      />
+    );
+  } else if (normalizedRoute === "suivi-commande") {
+    content = (
+      <div className="xpg"><h1>{INFORMATION_PAGES["suivi-commande"].title}</h1>
+        <form className="account-form" onSubmit={(event) => { event.preventDefault(); setPageMessage("Le suivi sera disponible lorsque le service de commande sera connecté."); }}>
+          <label>Numéro de commande<input type="text" required /></label>
+          <label>Adresse e-mail utilisée lors de la commande<input type="email" required /></label>
+          <button className="xbtn" type="submit">Rechercher ma commande</button>
+        </form>
+        <p role="status" aria-live="polite">{pageMessage}</p>
+      </div>
+    );
+  } else if (info) {
+    content = <div className="xpg"><h1>{info.title}</h1>{info.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div>;
+  } else {
+    content = <div className="xpg"><h1>Page introuvable</h1><Link className="xbtn" href="/">Retour à l’accueil</Link></div>;
+  }
+
+  return (
+    <>
+      <Header />
+      <nav className={`route-nav${menuCollapsed ? " is-collapsed" : ""}`} aria-label="Navigation principale">
+        <Link href="/catalogue">Catalogue</Link>
+        <Link href="/conseils">Conseils et guides</Link>
+        <Link href="/services">Services</Link>
+        <Link href="/promotions">Promotions</Link>
+      </nav>
+      {content}
+      <Footer />
+    </>
+  );
+}
