@@ -1,32 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { PRODUCTS as CATALOG_PRODUCTS } from "@/lib/catalog";
-import { GuidedFinder } from "@/components/pages/GuidedFinder";
-
-const ELECTRICITE = [
-  { label: "Éclairage", cls: "i1", href: "/catalogue/eclairage" },
-  { label: "Appareillage et tableaux électriques", cls: "i2", href: "/catalogue/appareillage" },
-  { label: "Mesure et détection", cls: "i3", href: "/catalogue/mesure" },
-  { label: "Câbles, rallonges et multiprises", cls: "i4", href: "/catalogue/cables" },
-  { label: "Conduits et cheminement", cls: "i5", href: "/catalogue/conduits" },
-  { label: "Consommable", cls: "i6", href: "/catalogue/consommable" },
-];
-
-const QUINCAILLERIE = [
-  { label: "Équipements de portes et fenêtres", cls: "i7", href: "/catalogue/portes-fenetres" },
-  { label: "Serrures et verrous", cls: "i8", href: "/catalogue/serrures" },
-  { label: "Cylindres", cls: "i9", href: "/catalogue/cylindres" },
-  { label: "Contrôles d’accès et protection", cls: "i10", href: "/catalogue/controle-acces" },
-  { label: "Portails, garage et ferrures", cls: "i11", href: "/catalogue/portails" },
-  { label: "Coffres et armoires à clés", cls: "i12", href: "/catalogue/coffres" },
-  { label: "Boîtes aux lettres", cls: "i13", href: "/catalogue/boites-lettres" },
-  { label: "Agencement et ameublement", cls: "i14", href: "/catalogue/agencement" },
-];
+import { ELECTRICITE, QUINCAILLERIE } from "@/lib/category-navigation";
+import {
+  CATEGORIES,
+  CATEGORY_SUBCATEGORIES,
+  matchesCatalogSearch,
+  normalizeCatalogSearch,
+  PRODUCTS as CATALOG_PRODUCTS,
+} from "@/lib/catalog";
 
 const PRODUCT_TABS = [
   { id: "populaire", label: "Populaire" },
@@ -37,6 +23,10 @@ const PRODUCT_TABS = [
 ] as const;
 
 type ProductTab = (typeof PRODUCT_TABS)[number]["id"];
+
+function productNameKey(name: string) {
+  return normalizeCatalogSearch(name).replace(/(\d)\s*x\s*(\d)/g, "$1x$2");
+}
 
 interface Product {
   name: string;
@@ -90,32 +80,53 @@ const REVIEWS = [
 export default function HomePage() {
   const router = useRouter();
   const [openZone, setOpenZone] = useState<"l" | "r" | null>(null);
+  const [mobileOpenZone, setMobileOpenZone] = useState<"l" | "r" | null>("l");
+  const [menuClosed, setMenuClosed] = useState(true);
   const [menuCollapsed, setMenuCollapsed] = useState(false);
   const [activeTab, setActiveTab] = useState<ProductTab>("populaire");
   const [showAbout, setShowAbout] = useState(false);
   const [showToTop, setShowToTop] = useState(false);
-  const [showFinder, setShowFinder] = useState(false);
+  const [liveSearchQuery, setLiveSearchQuery] = useState("");
+  const isLiveSearchOpen = Boolean(liveSearchQuery.trim());
 
   useEffect(() => {
     let lastY = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
       setShowToTop(y > 500);
-      if (y > 120 && y > lastY) {
+      if (window.matchMedia("(max-width: 860px)").matches) {
+        if (y > 120 && y > lastY) setMenuClosed(true);
+        setMenuCollapsed(false);
+      } else if (y > 120 && y > lastY) {
         setMenuCollapsed(true);
       } else if (y < lastY - 8 || y < 80) {
         setMenuCollapsed(false);
       }
       lastY = y;
     };
+    const onResize = () => {
+      if (window.matchMedia("(max-width: 860px)").matches) setMenuCollapsed(false);
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+    };
   }, []);
+
+  useEffect(() => {
+    if (isLiveSearchOpen) {
+      const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+      window.scrollTo({ top: 0, behavior });
+    }
+  }, [isLiveSearchOpen]);
 
   const heroClass = [
     "hero",
     openZone === "l" ? "open-l" : "",
     openZone === "r" ? "open-r" : "",
+    isLiveSearchOpen ? "is-nav" : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -127,10 +138,55 @@ export default function HomePage() {
   };
 
   const visibleProducts = PRODUCTS[activeTab];
+  const normalizedLiveQuery = normalizeCatalogSearch(liveSearchQuery).trim();
+  const liveProducts = useMemo(
+    () => normalizedLiveQuery
+      ? CATALOG_PRODUCTS.filter((product) => matchesCatalogSearch(product, liveSearchQuery))
+      : [],
+    [liveSearchQuery, normalizedLiveQuery],
+  );
+  const liveGroups = useMemo(() => {
+    if (!normalizedLiveQuery) return [];
+
+    const families = new Set(liveProducts.map((product) => product.category));
+    CATEGORIES
+      .filter((category) => category.children.length > 0 && normalizeCatalogSearch(category.name).includes(normalizedLiveQuery))
+      .forEach((category) => category.children.forEach((slug) => families.add(slug)));
+    CATEGORIES
+      .filter((category) => category.children.length === 0 && normalizeCatalogSearch(category.name).includes(normalizedLiveQuery))
+      .forEach((category) => families.add(category.slug));
+    Object.entries(CATEGORY_SUBCATEGORIES)
+      .filter(([, subcategories]) => subcategories.some((subcategory) =>
+        normalizeCatalogSearch(subcategory.name).includes(normalizedLiveQuery),
+      ))
+      .forEach(([slug]) => families.add(slug));
+
+    return CATEGORIES
+      .filter((category) => category.children.length === 0 && families.has(category.slug))
+      .map((category) => {
+        const matchingProducts = liveProducts.filter((product) => product.category === category.slug);
+        const matchingSubcategories = (CATEGORY_SUBCATEGORIES[category.slug] ?? []).filter((subcategory) =>
+          matchingProducts.some((product) => product.subcategory === subcategory.slug) ||
+          normalizeCatalogSearch(subcategory.name).includes(normalizedLiveQuery),
+        );
+        return {
+          category,
+          subcategories: matchingSubcategories.length > 0
+            ? matchingSubcategories
+            : matchingProducts.length > 0
+              ? []
+              : CATEGORY_SUBCATEGORIES[category.slug] ?? [],
+        };
+      });
+  }, [liveProducts, normalizedLiveQuery]);
 
   return (
     <>
-      <Header onSearch={handleSearch} />
+      <Header
+        searchQuery={liveSearchQuery}
+        onSearch={handleSearch}
+        onSearchChange={setLiveSearchQuery}
+      />
 
       <section
         className={heroClass}
@@ -139,31 +195,51 @@ export default function HomePage() {
         onMouseLeave={() => setOpenZone(null)}
       >
         <section
-          className={`zone l ${openZone === "l" ? "is-open" : ""}`}
+          className={`zone l${openZone === "l" ? " is-open" : ""}${mobileOpenZone === "l" ? " mobile-open" : ""}`}
           onMouseEnter={() => setOpenZone("l")}
         >
-          <h1 className="zt">Électricité</h1>
+          <h1 className="zt">
+            <span className="desktop-zone-title">Électricité</span>
+            <button
+              className="mobile-zone-toggle"
+              type="button"
+              aria-expanded={mobileOpenZone === "l"}
+              onClick={() => setMobileOpenZone((current) => current === "l" ? null : "l")}
+            >
+              Électricité
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </button>
+          </h1>
           <div className="tiles">
             {ELECTRICITE.map((tile) => (
               <Link
                 key={tile.label}
                 href={tile.href}
                 className={`tile ${tile.cls}`}
+                scroll={false}
               >
                 <span className="name">{tile.label}</span>
               </Link>
             ))}
-            <Link href="/catalogue/electricite" className="tile all">
-              <span className="name">Tout voir l&apos;électricité →</span>
-            </Link>
           </div>
         </section>
 
         <section
-          className={`zone r ${openZone === "r" ? "is-open" : ""}`}
+          className={`zone r${openZone === "r" ? " is-open" : ""}${mobileOpenZone === "r" ? " mobile-open" : ""}`}
           onMouseEnter={() => setOpenZone("r")}
         >
-          <h2 className="zt">Quincaillerie - Serrurerie</h2>
+          <h2 className="zt">
+            <span className="desktop-zone-title">Quincaillerie - Serrurerie</span>
+            <button
+              className="mobile-zone-toggle"
+              type="button"
+              aria-expanded={mobileOpenZone === "r"}
+              onClick={() => setMobileOpenZone((current) => current === "r" ? null : "r")}
+            >
+              Quincaillerie - Serrurerie
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </button>
+          </h2>
           <div className="tiles">
             {QUINCAILLERIE.map((tile) => (
               <Link
@@ -176,14 +252,78 @@ export default function HomePage() {
             ))}
           </div>
         </section>
+        {liveSearchQuery.trim() && (
+          <div className="hnav" id="live-search-results" role="region" aria-label={`Résultats instantanés pour ${liveSearchQuery}`}>
+            <div className="hn-head">
+              <button className="hn-back" type="button" onClick={() => setLiveSearchQuery("")}>Retour aux catégories</button>
+              <p aria-live="polite">{liveProducts.length} produit{liveProducts.length === 1 ? "" : "s"}</p>
+            </div>
+            {liveGroups.map(({ category, subcategories }) => (
+              <section className="hn-group" key={category.slug}>
+                <h2 className="hn-label">{category.name}</h2>
+                <div className="hn-tiles">
+                  {subcategories.length > 0 ? subcategories.map((subcategory) => (
+                    <Link
+                      className="hn-tile"
+                      href={`/catalogue/${category.slug}/${subcategory.slug}`}
+                      key={subcategory.slug}
+                      scroll={false}
+                    >
+                      {subcategory.name}
+                    </Link>
+                  )) : (
+                    <Link className="hn-tile" href={`/catalogue/${category.slug}`} scroll={false}>
+                      Voir toute la famille
+                    </Link>
+                  )}
+                </div>
+              </section>
+            ))}
+            {liveProducts.length > 0 ? (
+              <div className="hn-cards">
+                {liveProducts.slice(0, 4).map((product) => (
+                  <Link className="hn-product" href={`/produit/${product.id}`} key={product.id}>
+                    <strong>{product.name}</strong>
+                    <span>{product.price === undefined
+                      ? "Prix à confirmer"
+                      : `${product.price.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            ) : liveGroups.length === 0 ? (
+              <p className="hn-empty" role="status">
+                Aucun résultat pour « {liveSearchQuery} ». Essayez un autre terme ou parcourez le catalogue.
+              </p>
+            ) : null}
+            <Link className="hn-all" href={`/recherche?q=${encodeURIComponent(liveSearchQuery.trim())}`}>
+              Voir tous les résultats →
+            </Link>
+          </div>
+        )}
       </section>
 
-      <div className={`menu ${menuCollapsed ? "is-collapsed" : ""}`}>
-        <nav aria-label="Navigation principale">
-          <a href="#catalogue">Catalogue</a>
-          <a href="#apropos">Conseils et guides</a>
-          <a href="#services">Services</a>
-          <a href="#catalogue" className="promo" onClick={() => setActiveTab("promotion")}>Promos</a>
+      <div className={`menu ${menuClosed ? "is-closed" : "is-open"}${menuCollapsed ? " is-collapsed" : ""}`}>
+        <button
+          className="mobile-menu-toggle"
+          type="button"
+          aria-label={menuClosed ? "Ouvrir le menu" : "Fermer le menu"}
+          aria-controls="primary-menu"
+          aria-expanded={!menuClosed}
+          onClick={() => setMenuClosed((closed) => !closed)}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d={menuClosed ? "M3 6h18M3 12h18M3 18h18" : "M6 6l12 12M18 6 6 18"} />
+          </svg>
+        </button>
+        {!menuClosed && (
+          <button className="menu-backdrop" type="button" aria-label="Fermer le menu" onClick={() => setMenuClosed(true)} />
+        )}
+        <nav id="primary-menu" aria-label="Navigation principale" onClick={() => setMenuClosed(true)}>
+          <a href="#r-tout">Catalogue</a>
+          <Link href="/conseils">Conseils et guides</Link>
+          <Link href="/services">Services</Link>
+          <a href="#promos" className="promo" onClick={() => setActiveTab("promotion")}>Promos</a>
         </nav>
       </div>
 
@@ -210,9 +350,19 @@ export default function HomePage() {
         </div>
       </div>
 
-      <section id="catalogue" className="vit-sec" aria-label="Sélection de produits">
-        <div className="vit-wrap">
-          <div className="vit-tabs" role="tablist" aria-label="Sélections de produits">
+      <section className="xfint" id="services" aria-label="Filtre intelligent">
+        <div className="xfband">
+          <h2>Besoin d’un accompagnement sur-mesure ? Utilisez notre filtre intelligent.</h2>
+          <p className="xfdesc">
+            Contrairement à une navigation classique par catalogue, ce filtre intelligent analyse précisément la nature de votre projet, vos contraintes techniques et vos délais. En répondant à quelques questions simples, il isole l’unique produit ou équipement qui correspond exactement à votre besoin du moment, sans perte de temps.
+          </p>
+          <button className="xgo" type="button" onClick={() => router.push("/recherche-guide")}>Commencez !</button>
+        </div>
+      </section>
+
+      <section id="r-tout" className="vit-sec" aria-label="Sélection de produits">
+        <div id="catalogue" className="vit-wrap">
+          <div id="promos" className="vit-tabs" role="tablist" aria-label="Sélections de produits">
             {PRODUCT_TABS.map((tab) => (
               <button
                 key={tab.id}
@@ -231,7 +381,7 @@ export default function HomePage() {
           <div className="vit-wrap">
             <div className="vit-grid">
               {visibleProducts.map((product) => {
-                const storeProduct = CATALOG_PRODUCTS.find((item) => item.name === product.name);
+                const storeProduct = CATALOG_PRODUCTS.find((item) => productNameKey(item.name) === productNameKey(product.name));
                 const discount = product.oldPrice
                   ? Math.round((1 - product.price / product.oldPrice) * 100)
                   : 0;
@@ -319,18 +469,7 @@ export default function HomePage() {
         </section>
       </main>
 
-      <section className="xfint" id="services" aria-label="Filtre intelligent">
-        <div className="xfband">
-          <h2>Besoin d&apos;aide pour trouver un produit ? Utilisez notre filtre intelligent.</h2>
-          <button className="xgo" type="button" onClick={() => setShowFinder(true)}>Commencer</button>
-        </div>
-        <div className="xfdesc">
-          <p>Choisissez votre univers et votre famille de produits, puis affinez votre sélection selon les caractéristiques disponibles.</p>
-        </div>
-      </section>
-
       <Footer />
-      {showFinder && <GuidedFinder onClose={() => setShowFinder(false)} />}
 
       <button
         className={`totop ${showToTop ? "show" : ""}`}

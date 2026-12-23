@@ -4,7 +4,7 @@ Emplacement prévu pour des pages de catalogue structurées dans le groupe `(sho
 
 ## Comportement existant ailleurs
 
-Le catalogue accessible actuellement est rendu par la route catch-all et `src/components/pages/StorePages.tsx`. Les catégories, attributs, prix et produits sont des exemples statiques de `src/lib/catalog.ts`.
+Le catalogue accessible actuellement est rendu par la route catch-all et `src/components/pages/StorePages.tsx`. Les catégories, attributs, prix et produits sont des exemples statiques de `src/lib/catalog.ts`. Dans les pages boutique ordinaires, le panneau des catégories reste au-dessus des résultats : sélectionner une catégorie ou une sous-famille fait défiler jusqu’au catalogue, et le visiteur remonte la page pour retrouver ce panneau. Les tunnels du guide et du configurateur de cylindre en sont exemptés.
 
 ## Pour les développeurs
 

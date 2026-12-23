@@ -2,7 +2,8 @@
 
 ## Modules actifs
 
-- `catalog.ts` : catégories, 20 exemples de produits, attributs, descriptifs, caractéristiques et textes de pages d’information.
+- `catalog.ts` : catégories, produits de démonstration, attributs, descriptifs, caractéristiques et textes de pages d’information.
+- `category-navigation.ts` : univers, familles, liens de navigation et correspondances avec les visuels locaux.
 - `db.ts` : création paresseuse d’un pool PostgreSQL avec `DATABASE_URL`.
 - `utils.ts` : utilitaire de composition de classes CSS.
 
