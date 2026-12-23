@@ -12,4 +12,4 @@ Créer d’abord les modèles et API protégées côté serveur. Le contenu du p
 
 ## Pour le propriétaire
 
-Il n’est pas possible de consulter, accepter ou expédier des commandes dans le prototype. Le bouton de validation du panier affiche un message d’attente.
+Il n’est pas possible de consulter, accepter ou expédier des commandes dans le prototype. Le panier mène à des écrans de commande de démonstration, mais aucun achat n’est enregistré et aucun paiement n’est effectué.

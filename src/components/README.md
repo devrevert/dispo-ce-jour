@@ -4,7 +4,7 @@ Ce dossier regroupe les éléments réutilisables de l’interface : composants 
 
 ## Contenu actif
 
-- `layout/` : en-tête et pied de page.
+- `layout/` : en-tête, navigation des catégories et pied de page.
 - `pages/` : composants client des pages boutique, recherche guidée et configurateur de cylindre.
 - `catalog/` et `ui/` : dossiers réservés, sans composant propre actuellement.
 

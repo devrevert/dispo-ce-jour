@@ -9,7 +9,7 @@ Les composants construisent l’accueil, l’en-tête, le pied de page, les cata
 ## Pour les développeurs
 
 - Les pages interactives qui lisent le navigateur portent `"use client"`.
-- `lib/catalog.ts` est la source actuelle des produits, attributs, catégories et textes d’information.
+- `lib/catalog.ts` contient les produits, attributs, catégories et textes d’information de démonstration ; `lib/category-navigation.ts` définit les liens et visuels partagés de navigation par catégorie.
 - `lib/db.ts` prépare un pool PostgreSQL, mais les routes de la boutique ne l’utilisent pas.
 - `types/database.ts` décrit partiellement le schéma SQL.
 - Les prix de présentation ne sont pas encore chargés depuis la base ni un service métier.

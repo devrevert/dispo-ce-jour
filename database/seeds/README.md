@@ -4,7 +4,7 @@ Ce dossier est réservé aux scripts qui pourront peupler une base locale avec d
 
 ## État actuel
 
-Aucun seed n’est implémenté. Les 20 exemples de produits actuellement visibles sont dans `src/lib/catalog.ts`, pas dans PostgreSQL. Les offres des onglets d’accueil ont en plus une source distincte dans `src/app/page.tsx`.
+Aucun seed n’est implémenté. Les produits de démonstration actuellement visibles sont définis dans `src/lib/catalog.ts`, pas dans PostgreSQL. Les offres des onglets d’accueil ont en plus une source distincte dans `src/app/page.tsx`.
 
 ## Pour les développeurs
 

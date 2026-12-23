@@ -2,7 +2,7 @@
 
 ## Présentation
 
-`Dispocejour.html` est la maquette HTML historique du site. Elle sert de référence visuelle et fonctionnelle pour les univers, les catégories, les cartes produits, les filtres et le parcours de configuration du cylindre.
+[`DispoceJour.fr — Site complet (PC et mobile).html`](<DispoceJour.fr — Site complet (PC et mobile).html>) est la maquette HTML de référence du site. Elle sert de référence visuelle et fonctionnelle pour les univers, les catégories, les cartes produits, les filtres et le parcours de configuration du cylindre.
 
 ## Pour les développeurs
 

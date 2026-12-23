@@ -1,6 +1,7 @@
 export interface StoreProduct {
   id: number;
   category: string;
+  subcategory?: string;
   name: string;
   price?: number;
   oldPrice?: number;
@@ -32,7 +33,139 @@ export const CATEGORIES = [
   { slug: "agencement", name: "Agencement et ameublement", children: [] },
 ] as const;
 
-export const PRODUCTS: StoreProduct[] = [
+export interface StoreSubcategory {
+  slug: string;
+  name: string;
+}
+
+export const CATEGORY_SUBCATEGORIES: Record<string, StoreSubcategory[]> = {
+  eclairage: [
+    { slug: "ampoules", name: "Ampoules" },
+    { slug: "eclairage-portatif", name: "Éclairage portatif" },
+    { slug: "luminaire", name: "Luminaire" },
+    { slug: "eclairage-exterieur", name: "Éclairage extérieur" },
+    { slug: "eclairage-de-securite", name: "Éclairage de sécurité" },
+    { slug: "detecteurs-de-mouvement", name: "Détecteurs de mouvement" },
+    { slug: "rubans-et-profiles-led", name: "Rubans et profilés LED" },
+    { slug: "drivers-et-alimentations-led", name: "Drivers et alimentations LED" },
+    { slug: "pieces-detachees-d-eclairage", name: "Pièces détachées d'éclairage" },
+  ],
+  appareillage: [
+    { slug: "appareillage-modulaire", name: "Appareillage modulaire" },
+    { slug: "appareillage-mural", name: "Appareillage mural" },
+    { slug: "tableaux-et-coffrets", name: "Tableaux et coffrets" },
+  ],
+  mesure: [
+    { slug: "mesure-electrique", name: "Mesure électrique" },
+    { slug: "detection", name: "Détection" },
+    { slug: "mesure-de-distance-et-niveau", name: "Mesure de distance et niveau" },
+  ],
+  cables: [
+    { slug: "cables-et-fils", name: "Câbles et fils" },
+    { slug: "rallonges-et-enrouleurs", name: "Rallonges et enrouleurs" },
+    { slug: "multiprises", name: "Multiprises" },
+    { slug: "accessoires-de-cablage", name: "Accessoires de câblage" },
+  ],
+  conduits: [
+    { slug: "gaines", name: "Gaines" },
+    { slug: "goulottes-et-moulures", name: "Goulottes et moulures" },
+    { slug: "tubes-et-fixations", name: "Tubes et fixations" },
+    { slug: "chemins-de-cables-et-supports", name: "Chemins de câbles et supports" },
+  ],
+  consommable: [
+    { slug: "piles-et-batteries", name: "Piles et batteries" },
+    { slug: "raccordement", name: "Raccordement" },
+    { slug: "rubans-et-attaches", name: "Rubans et attaches" },
+    { slug: "adhesifs-et-isolants", name: "Adhésifs et isolants" },
+    { slug: "visserie-et-petites-fixations", name: "Visserie et petites fixations" },
+    { slug: "protection-et-epi", name: "Protection et EPI" },
+  ],
+  "portes-fenetres": [
+    { slug: "poignees-et-bequilles", name: "Poignées et béquilles" },
+    { slug: "protection-de-porte", name: "Protection de porte" },
+    { slug: "judas", name: "Judas" },
+    { slug: "fermeture", name: "Fermeture" },
+    { slug: "fenetre-baies-et-volets", name: "Fenêtre, baies et volets" },
+    { slug: "charnieres-et-paumelles", name: "Charnières et paumelles" },
+    { slug: "joints-et-seuils", name: "Joints et seuils" },
+    { slug: "numero-et-plaques", name: "Numéro et plaques" },
+  ],
+  serrures: [
+    { slug: "serrures-de-porte", name: "Serrures de porte" },
+    { slug: "verrous", name: "Verrous" },
+    { slug: "serrures-specifiques", name: "Serrures spécifiques" },
+    { slug: "gaches-et-accessoires", name: "Gâches et accessoires" },
+    { slug: "cadenas-et-antivols", name: "Cadenas et antivols" },
+  ],
+  cylindres: [
+    { slug: "cylindres-europeens", name: "Cylindres européens" },
+    { slug: "cylindres-a-bouton", name: "Cylindres à bouton" },
+    { slug: "cylindres-de-securite", name: "Cylindres de sécurité" },
+    { slug: "cylindres-profiles-et-speciaux", name: "Cylindres profilés et spéciaux" },
+    { slug: "cles-et-accessoires", name: "Clés et accessoires" },
+  ],
+  "controle-acces": [
+    { slug: "clavier-badges-et-biometrie", name: "Clavier, badges et biométrie" },
+    { slug: "interphones-et-visiophones", name: "Interphones et visiophones" },
+    { slug: "serrures-connectees-et-ouvre-portes", name: "Serrures connectées et ouvre-portes" },
+    { slug: "alarmes-et-telecommandes", name: "Alarmes et télécommandes" },
+  ],
+  portails: [
+    { slug: "serrures-et-verrous-de-portail", name: "Serrures et verrous de portail" },
+    { slug: "coulissant-ferrures-guides-et-butees", name: "Coulissant, ferrures, guides et butées" },
+    { slug: "poignees-et-tirants", name: "Poignées et tirants" },
+    { slug: "motorisation-et-accessoires", name: "Motorisation et accessoires" },
+    { slug: "garage-portillons-et-clotures", name: "Garage, portillons et clôtures" },
+  ],
+  coffres: [
+    { slug: "coffres-forts", name: "Coffres-forts" },
+    { slug: "boites-a-cles", name: "Boîtes à clés" },
+    { slug: "armoires-a-cles-et-accessoires", name: "Armoires à clés et accessoires" },
+  ],
+  "boites-lettres": [
+    { slug: "individuelles", name: "Individuelles" },
+    { slug: "collectives", name: "Collectives" },
+    { slug: "accessoires", name: "Accessoires" },
+  ],
+  agencement: [
+    { slug: "fixations", name: "Fixations" },
+    { slug: "charnieres-poignees-et-serrures-de-meuble", name: "Charnières, poignées et serrures de meuble" },
+    { slug: "coulisses-et-supports", name: "Coulisses et supports" },
+    { slug: "roulettes-pieds-et-rangement", name: "Roulettes, pieds et rangement" },
+  ],
+};
+
+const PRODUCT_SUBCATEGORY_BY_ID: Record<number, string> = {
+  1: "cadenas-et-antivols",
+  2: "cylindres-de-securite",
+  3: "cylindres-europeens",
+  4: "cylindres-a-bouton",
+  5: "ampoules",
+  6: "ampoules",
+  7: "ampoules",
+  8: "ampoules",
+  9: "appareillage-modulaire",
+  10: "tableaux-et-coffrets",
+  11: "poignees-et-bequilles",
+  12: "individuelles",
+  13: "rallonges-et-enrouleurs",
+  14: "mesure-electrique",
+  15: "coffres-forts",
+  16: "rallonges-et-enrouleurs",
+  17: "gaines",
+  18: "fixations",
+  19: "serrures-connectees-et-ouvre-portes",
+  20: "cadenas-et-antivols",
+  21: "accessoires-de-cablage",
+  22: "poignees-et-bequilles",
+  23: "detection",
+  24: "cadenas-et-antivols",
+  25: "rallonges-et-enrouleurs",
+  26: "rallonges-et-enrouleurs",
+  114: "cylindres-europeens",
+};
+
+const productCatalog: StoreProduct[] = [
   { id: 1, category: "serrures", name: "Cadenas haute sécurité à anse protégée 80 mm", price: 130.9, rating: 4.8, reviews: 204, badge: "10 ans", attributes: { Type: "Cadenas", Marque: "Abus" }, description: "Un cadenas robuste conçu pour protéger vos équipements et accès extérieurs.", features: ["Anse protégée", "Format 80 mm", "Garantie fabricant 10 ans"] },
   { id: 2, category: "cylindres", name: "Barillet renforcé magnétique double entrée", price: 182, rating: 4.7, reviews: 126, badge: "10 ans", tag: "Populaire", attributes: { Forme: "Double entrée", Sécurité: "Niveau 3", Finition: "Nickelé" }, description: "Un cylindre de sécurité à double entrée pour remplacer votre fermeture existante.", features: ["Double entrée", "Finition nickelée", "Garantie fabricant 10 ans"] },
   { id: 3, category: "cylindres", name: "Barillet 30x30 avec 3 clés", price: 14.9, oldPrice: 29.9, rating: 4.4, reviews: 71, attributes: { Forme: "Double entrée", Sécurité: "Niveau 1", Finition: "Laiton" }, description: "Un cylindre européen standard livré avec trois clés.", features: ["Dimensions 30 x 30 mm", "Double entrée", "3 clés incluses"] },
@@ -53,9 +186,70 @@ export const PRODUCTS: StoreProduct[] = [
   { id: 17, category: "conduits", name: "Gaine ICTA Ø20, couronne de 100 m", price: 24.9, oldPrice: 39.9, rating: 4.5, reviews: 36, attributes: { Type: "Gaine ICTA", Diamètre: "20 mm", Longueur: "100 m" }, description: "Une couronne de gaine ICTA pour le cheminement de câbles.", features: ["Diamètre 20 mm", "Longueur 100 m"] },
   { id: 18, category: "agencement", name: "Kit de visserie, 300 pièces", price: 12.9, rating: 4.4, reviews: 129, attributes: { Type: "Visserie", Quantité: "300 pièces" }, description: "Un assortiment de visserie pour vos travaux d’agencement et de bricolage.", features: ["300 pièces", "Assortiment multi-usages"] },
   { id: 19, category: "controle-acces", name: "Cadenas à code Bluetooth", price: 49.9, rating: 4.5, reviews: 28, attributes: { Type: "Cadenas connecté", Connectivité: "Bluetooth" }, description: "Un cadenas connecté à code pour gérer vos accès sans clé classique.", features: ["Ouverture connectée", "Code d’accès"] },
+  { id: 20, category: "serrures", name: "Lot de 4 cadenas haute sécurité", price: 39.9, oldPrice: 79.9, rating: 4.7, reviews: 64, badge: "10 ans", attributes: { Type: "Cadenas" }, description: "Un lot de quatre cadenas proposé à titre de démonstration.", features: ["Lot de 4", "Anse protégée"] },
+  { id: 21, category: "cables", name: "Prise étanche IP44, lot de 6", price: 12.9, oldPrice: 24.9, rating: 4.3, reviews: 58, attributes: { Type: "Prise étanche", Protection: "IP44" }, description: "Un lot de prises étanches présenté à titre de démonstration.", features: ["Lot de 6", "Protection IP44"] },
+  { id: 22, category: "portes-fenetres", name: "Poignées de porte noires, lot de 5 paires", price: 10, rating: 4.8, reviews: 19, attributes: { Type: "Poignée de porte", Finition: "Noir" }, description: "Un lot de poignées de porte noires présenté à titre de démonstration.", features: ["Lot de 5 paires", "Finition noire"] },
+  { id: 23, category: "mesure", name: "Détecteur de tension à écran LCD", price: 29.9, rating: 4.5, reviews: 23, attributes: { Type: "Détecteur", Affichage: "Écran LCD" }, description: "Un détecteur de tension avec écran LCD présenté à titre de démonstration.", features: ["Affichage LCD", "Détection de tension"] },
+  { id: 24, category: "serrures", name: "Cadenas laiton 50 mm", price: 12.9, oldPrice: 16.9, rating: 4.4, reviews: 167, attributes: { Type: "Cadenas", Matière: "Laiton" }, description: "Un cadenas en laiton de 50 mm présenté à titre de démonstration.", features: ["Largeur 50 mm", "Corps en laiton"] },
+  { id: 25, category: "cables", name: "Rallonge électrique 10 m 3G1,5", price: 14.9, oldPrice: 19.9, rating: 4.7, reviews: 244, attributes: { Type: "Rallonge", Longueur: "10 m", Section: "3G1,5" }, description: "Une rallonge électrique de 10 mètres présentée à titre de démonstration.", features: ["Longueur 10 m", "Câble 3G1,5"] },
+  { id: 26, category: "cables", name: "Rallonge électrique 5 m", price: 7.9, rating: 4.5, reviews: 402, attributes: { Type: "Rallonge", Longueur: "5 m" }, description: "Une rallonge électrique de 5 mètres présentée à titre de démonstration.", features: ["Longueur 5 m", "Format compact"] },
 ];
 
-export const INFORMATION_PAGES: Record<string, { title: string; paragraphs: string[] }> = {
+export const PRODUCTS = productCatalog.map((product): StoreProduct => {
+  const subcategory = PRODUCT_SUBCATEGORY_BY_ID[product.id];
+  return subcategory ? { ...product, subcategory } : product;
+});
+
+export function normalizeCatalogSearch(value: string) {
+  return value
+    .toLocaleLowerCase("fr-FR")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/œ/g, "oe")
+    .replace(/’/g, "'");
+}
+
+export function matchesCatalogSearch(product: StoreProduct, query: string) {
+  const tokens = normalizeCatalogSearch(query)
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((token) => token.length > 3 ? token.replace(/[sx]$/, "") : token);
+  if (!tokens.length) return true;
+
+  const category = CATEGORIES.find((item) => item.slug === product.category);
+  const parentCategories = CATEGORIES
+    .filter((item) => item.children.some((child) => child === product.category))
+    .map((item) => item.name);
+  const subcategory = CATEGORY_SUBCATEGORIES[product.category]?.find((item) => item.slug === product.subcategory);
+  const searchableText = normalizeCatalogSearch([
+    product.name,
+    product.category,
+    category?.name,
+    ...parentCategories,
+    subcategory?.name,
+    product.description,
+    ...(product.features ?? []),
+    ...Object.values(product.attributes ?? {}),
+  ].filter(Boolean).join(" "));
+
+  return tokens.every((token) => searchableText.includes(token));
+}
+
+export interface InformationPageSection {
+  heading: string;
+  paragraphs?: string[];
+  items?: string[];
+  links?: { label: string; href: string }[];
+}
+
+export interface InformationPageContent {
+  title: string;
+  paragraphs?: string[];
+  sections?: InformationPageSection[];
+  notice?: string;
+}
+
+export const INFORMATION_PAGES: Record<string, InformationPageContent> = {
   conseils: {
     title: "Conseils et guides",
     paragraphs: [
@@ -65,42 +259,195 @@ export const INFORMATION_PAGES: Record<string, { title: string; paragraphs: stri
     ],
   },
   services: {
-    title: "Services",
-    paragraphs: [
-      "Retrouvez les catégories, les informations de disponibilité et les caractéristiques des produits dans le catalogue.",
-      "Les tarifs, délais de livraison et points de retrait seront précisés lorsque les informations logistiques seront disponibles.",
+    title: "Nos services",
+    paragraphs: ["REVERT accompagne les particuliers et les professionnels dans le choix, l’achat et l’utilisation de leurs équipements. Les prestations sont proposées selon les magasins et leur disponibilité."],
+    sections: [
+      {
+        heading: "Conseil et accompagnement",
+        paragraphs: ["Les équipes en magasin peuvent vous orienter dans le choix des produits et répondre à vos questions techniques. Pour préparer votre visite, contactez le magasin au préalable."],
+      },
+      {
+        heading: "Prestations en magasin",
+        paragraphs: ["Le site de REVERT présente notamment les services suivants. Leur disponibilité, leurs tarifs et leurs conditions sont à confirmer auprès du magasin :"],
+        items: [
+          "Reproduction de clés (« clés minute »).",
+          "Découpe sur mesure de bois et de verre achetés en magasin.",
+          "Location de matériel et d’outillage.",
+          "Étude d’organigrammes et de plans de clés.",
+          "Mise à la teinte de peinture à partir d’un échantillon.",
+          "Service après-vente : mise en marche, entretien et réparation selon le matériel.",
+        ],
+      },
+      {
+        heading: "Livraison et retrait",
+        paragraphs: ["La livraison et le retrait en magasin sont proposés par REVERT. Les zones desservies, délais, frais et modalités dépendent de la commande et du point de vente; ils doivent être confirmés avant tout déplacement ou achat."],
+      },
     ],
   },
   contact: {
     title: "Nous contacter",
-    paragraphs: ["Les coordonnées téléphoniques, l’adresse e-mail et les horaires seront publiés ici dès leur confirmation."],
+    paragraphs: ["Pour une question sur un produit, une prestation ou une commande, vous pouvez contacter REVERT avec les coordonnées publiées sur son site."],
+    sections: [
+      {
+        heading: "Coordonnées",
+        paragraphs: ["Adresse de contact : ZI La Porte des Loges, rue de la Croix Blanche, 78350 Les Loges-en-Josas."],
+        links: [
+          { label: "01 39 20 15 15", href: "tel:+33139201515" },
+          { label: "info@revert.fr", href: "mailto:info@revert.fr" },
+        ],
+      },
+      {
+        heading: "Avant votre visite",
+        paragraphs: ["Les horaires et la disponibilité des services ne sont pas renseignés ici. Contactez le magasin pour les vérifier avant de vous déplacer."],
+      },
+    ],
   },
   "suivi-commande": {
     title: "Suivi de commande",
-    paragraphs: ["Le suivi de commande nécessite la connexion au système de gestion des commandes, qui n’est pas encore configuré."],
+    paragraphs: ["Le suivi de commande en ligne n’est pas activé sur cette version du site. Le parcours de commande affiché est une démonstration : aucune commande ni aucun paiement n’est transmis."],
+    sections: [
+      {
+        heading: "Besoin d’aide ?",
+        paragraphs: ["Pour une commande passée directement auprès de REVERT, contactez le magasin avec les informations figurant sur votre justificatif d’achat. Ne saisissez pas de données de commande dans un formulaire de démonstration."],
+        links: [{ label: "Contacter REVERT par e-mail", href: "mailto:info@revert.fr" }],
+      },
+    ],
   },
   "livraison-retrait": {
     title: "Livraison et retrait",
-    paragraphs: ["Les transporteurs, tarifs, délais et points de retrait seront indiqués dès qu’ils auront été confirmés."],
+    paragraphs: ["REVERT propose des solutions de livraison et de retrait en magasin. Les modalités précises sont communiquées en fonction du produit, de l’adresse et du point de vente."],
+    sections: [
+      {
+        heading: "Avant de commander",
+        paragraphs: ["Les frais, délais, zones desservies, conditions de retrait et disponibilité des produits doivent être confirmés par REVERT. Ils ne sont pas encore configurés dans le parcours de commande en ligne de ce site."],
+      },
+      {
+        heading: "Retrait et livraison",
+        paragraphs: ["Pour connaître les options applicables à votre besoin, contactez le magasin avant de vous déplacer ou d’organiser une livraison."],
+        links: [{ label: "Nous contacter", href: "mailto:info@revert.fr" }],
+      },
+    ],
   },
   "retours-garanties": {
     title: "Retours et garanties",
-    paragraphs: ["Les modalités de retour et de garantie sont à confirmer. Les articles fabriqués ou configurés sur mesure peuvent être soumis à des conditions particulières."],
+    paragraphs: ["Les modalités dépendent du canal d’achat, du produit et de la situation. Les garanties légales applicables restent celles prévues par la réglementation en vigueur."],
+    sections: [
+      {
+        heading: "Demander un retour ou une prise en charge",
+        paragraphs: ["Avant de retourner un article, contactez le magasin ou le service auprès duquel l’achat a été effectué. Munissez-vous de votre justificatif d’achat et décrivez le problème rencontré. Les articles découpés, fabriqués ou configurés sur mesure peuvent relever de règles particulières."],
+      },
+      {
+        heading: "Garanties",
+        paragraphs: ["Les garanties applicables et les démarches à suivre sont précisées selon le produit et votre statut d’acheteur. Cette page ne réduit pas les droits dont vous bénéficiez en vertu de la loi."],
+      },
+    ],
   },
   "conditions-generales-vente": {
     title: "Conditions générales de vente",
-    paragraphs: ["Les conditions générales de vente doivent être validées et publiées par l’éditeur avant toute commande."],
+    notice: "Information importante : les achats, la validation de commande et le paiement en ligne ne sont pas activés sur cette version du site. Cette page ne constitue pas encore des conditions générales de vente complètes.",
+    paragraphs: ["Les produits et prix affichés sont présentés à titre informatif et peuvent être des données de démonstration. Aucune commande n’est conclue par l’utilisation du panier ou des écrans de commande actuels."],
+    sections: [
+      {
+        heading: "Informations sur les produits et les prix",
+        paragraphs: ["Les descriptions, visuels, disponibilités et prix devront être vérifiés avant toute vente. Les informations applicables, notamment le caractère TTC ou HT des prix, seront indiquées clairement avant l’activation d’un achat en ligne."],
+      },
+      {
+        heading: "Commande et paiement",
+        paragraphs: ["Le parcours actuel ne transmet pas de commande et ne déclenche aucun paiement. Avant l’ouverture des ventes en ligne, REVERT devra publier les modalités de commande, les moyens de paiement, la confirmation de commande et les coordonnées du vendeur."],
+      },
+      {
+        heading: "Livraison, rétractation, retours et garanties",
+        paragraphs: ["Les conditions de livraison et de retrait, les modalités d’exercice du droit de rétractation lorsqu’il s’applique, les exceptions prévues par la loi, ainsi que les garanties et la médiation de la consommation devront être précisées dans la version contractuelle des CGV."],
+      },
+      {
+        heading: "Contact",
+        paragraphs: ["Pour toute question avant l’activation de la vente en ligne, contactez REVERT."],
+        links: [{ label: "info@revert.fr", href: "mailto:info@revert.fr" }],
+      },
+    ],
   },
   "mentions-legales": {
     title: "Mentions légales",
-    paragraphs: ["DispoceJour.fr est un site du groupe Revert. Les informations légales complètes de l’éditeur seront ajoutées après validation."],
+    notice: "Les identifiants de la société et le nom du responsable de publication doivent être confirmés par REVERT SA avant la mise en ligne définitive.",
+    paragraphs: ["Les présentes informations concernent le site DispoceJour.fr. Elles sont établies à partir des coordonnées publiques de REVERT et des indications fournies pour ce projet."],
+    sections: [
+      {
+        heading: "Éditeur du site",
+        paragraphs: [
+          "Éditeur : REVERT SA, société exploitant le site DispoceJour.fr.",
+          "Adresse de contact publiée par REVERT : ZI La Porte des Loges, rue de la Croix Blanche, 78350 Les Loges-en-Josas.",
+          "Téléphone : 01 39 20 15 15 · E-mail : info@revert.fr.",
+          "Forme exacte, adresse du siège social, capital social, numéro SIREN/SIRET, RCS et numéro de TVA intracommunautaire : à compléter et vérifier.",
+        ],
+        links: [
+          { label: "01 39 20 15 15", href: "tel:+33139201515" },
+          { label: "info@revert.fr", href: "mailto:info@revert.fr" },
+        ],
+      },
+      {
+        heading: "Publication, développement et hébergement",
+        paragraphs: [
+          "Responsable de la publication : nom à confirmer par REVERT SA.",
+          "Développement : site réalisé par un développeur pour REVERT SA; identité ou coordonnées à ajouter si nécessaire.",
+          "Hébergement : assuré en interne par REVERT SA sur son infrastructure, conformément aux informations fournies pour ce projet. Les coordonnées du service responsable de l’hébergement restent à préciser.",
+        ],
+      },
+      {
+        heading: "Propriété intellectuelle",
+        paragraphs: ["Les éléments propres au site (textes, éléments graphiques, logo et structure) sont protégés par les règles applicables à la propriété intellectuelle. Les marques et contenus de fabricants restent la propriété de leurs titulaires respectifs. Toute réutilisation des éléments du site doit faire l’objet d’une autorisation préalable lorsqu’elle est requise."],
+      },
+      {
+        heading: "Responsabilité et droit applicable",
+        paragraphs: ["REVERT s’efforce de maintenir des informations exactes et à jour, sans garantir l’absence d’erreur ou d’interruption. Les informations de disponibilité et de prix doivent être confirmées avant un achat. Le site est soumis au droit français."],
+      },
+    ],
   },
   confidentialite: {
     title: "Politique de confidentialité",
-    paragraphs: ["Cette politique devra détailler les données traitées, leur durée de conservation, les destinataires et les moyens d’exercer vos droits."],
+    notice: "Cette information décrit le fonctionnement actuel du site. Elle devra être actualisée si des comptes, commandes, formulaires ou outils de mesure sont activés.",
+    paragraphs: ["REVERT SA est l’éditeur de DispoceJour.fr et le responsable du traitement des données personnelles lié à ce site, sous réserve de confirmation des informations légales de l’éditeur."],
+    sections: [
+      {
+        heading: "Données utilisées par le site aujourd’hui",
+        items: [
+          "Le panier et les favoris sont conservés dans le stockage local du navigateur, sous les clés dj-cart, dj-cart-count et dj-favorites. Ces informations restent sur l’appareil de l’utilisateur et peuvent être supprimées depuis les réglages du navigateur.",
+          "Le terme saisi dans la recherche peut apparaître dans l’adresse de la page afin d’afficher les résultats.",
+          "Les espaces de compte et de suivi de commande sont des démonstrations non connectées : les formulaires affichés ne transmettent pas les informations saisies à REVERT.",
+          "Aucun outil de publicité ou de mesure d’audience tiers n’est intégré au code actuel du site.",
+        ],
+      },
+      {
+        heading: "Hébergement et journaux techniques",
+        paragraphs: ["L’hébergement est prévu sur l’infrastructure interne de REVERT. Selon sa configuration, le serveur peut conserver des journaux techniques (par exemple l’adresse IP, la date et l’heure d’accès, l’adresse demandée et des informations sur le navigateur) pour assurer la sécurité et le fonctionnement du site. Les accès à ces journaux et leur durée de conservation doivent être définis par REVERT."],
+      },
+      {
+        heading: "Destinataires et conservation",
+        paragraphs: ["Les données du panier et des favoris ne sont pas transmises par le navigateur au serveur pour les besoins de ces fonctions. Les journaux techniques, s’ils sont activés, sont accessibles aux personnes habilitées chargées de l’exploitation et de la sécurité. Les durées applicables aux journaux doivent être fixées et documentées par REVERT avant l’ouverture publique du site."],
+      },
+      {
+        heading: "Vos droits",
+        paragraphs: ["Vous pouvez demander l’accès à vos données personnelles, leur rectification ou leur effacement, ainsi que la limitation du traitement ou vous y opposer dans les conditions prévues par la réglementation. Lorsque le droit à la portabilité s’applique, vous pouvez également le demander. Pour exercer vos droits ou poser une question, écrivez à REVERT; vous pouvez aussi saisir la CNIL."],
+        links: [{ label: "Contacter REVERT : info@revert.fr", href: "mailto:info@revert.fr" }],
+      },
+    ],
   },
   cookies: {
     title: "Gestion des cookies",
-    paragraphs: ["Ce prototype utilise le stockage local du navigateur pour mémoriser les favoris et le panier. Aucun achat n’est transmis à un serveur."],
+    notice: "La politique ci-dessous décrit la version actuelle du site; elle devra être revue avant l’ajout d’outils de mesure, de publicité ou de services tiers.",
+    paragraphs: ["Le code actuel de DispoceJour.fr ne dépose pas de cookie de mesure d’audience ou de publicité et ne charge pas de service tiers de suivi."],
+    sections: [
+      {
+        heading: "Panier et favoris",
+        paragraphs: ["Pour conserver le panier et les favoris entre deux visites, le site utilise le stockage local du navigateur (localStorage), et non un cookie. Les clés utilisées sont dj-cart, dj-cart-count et dj-favorites. Ces données restent dans le navigateur et ne sont pas envoyées au serveur par ces fonctions."],
+      },
+      {
+        heading: "Effacer les données enregistrées",
+        paragraphs: ["Vous pouvez supprimer ces informations en effaçant les données du site depuis les réglages de confidentialité de votre navigateur. Cette action effacera également le panier et les favoris enregistrés sur cet appareil."],
+      },
+      {
+        heading: "Évolutions futures",
+        paragraphs: ["Si des cookies ou autres traceurs non nécessaires sont ajoutés, cette page sera mise à jour et un mécanisme de choix sera proposé avant leur activation lorsque la réglementation l’exige."],
+      },
+    ],
   },
 };

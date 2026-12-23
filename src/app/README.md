@@ -5,12 +5,12 @@ Ce dossier contient l’App Router, les métadonnées globales, le style commun,
 ## Parcours visibles
 
 - `page.tsx` rend l’accueil et son bouton de filtre intelligent.
-- `[...segments]/page.tsx` rend les catalogues, produits, panier, favoris, compte, configurateur et pages d’information.
-- `api/health/route.ts` est l’unique endpoint API actif.
+- `[...segments]/page.tsx` rend les catalogues, produits, panier, étapes de commande fictives, favoris, compte, configurateur et pages d’information.
+- `api/health/route.ts` est l’unique endpoint API actif ; les dossiers API métier restent réservés.
 - `layout.tsx` déclare la langue française, la police et les métadonnées.
 - `globals.css` contient les styles partagés.
 
-Les groupes `(admin)` et `(shop)` et plusieurs sous-répertoires sont des emplacements réservés et vides ; ils n’ajoutent pas de pages au site à ce stade.
+Les groupes `(admin)` et `(shop)` et plusieurs sous-répertoires sont des emplacements réservés qui ne contiennent pas de pages fonctionnelles ; ils n’ajoutent pas de routes au site à ce stade.
 
 ## Pour les développeurs
 

@@ -2,8 +2,9 @@
 
 ## Logos
 
-- `dispocejour-wordmark.png` : logo principal utilisé dans l’en-tête.
-- `dispocejour-logo-monochrome.png` : emblème monochrome décoratif du pied de page.
+- `dispocejour-logo-sans-contour.png` : emblème officiel jaune et noir de l’en-tête et du pied de page.
+- `dispocejour-wordmark.png` : filigrane discret du pied de page.
+- `dispocejour-logo-monochrome.png` : variante monochrome de l’emblème.
 - `i1.jpg` à `i14.jpg` : visuels du menu des familles de produits.
 
 ## Correspondance des visuels de catégories
@@ -26,6 +27,7 @@
 | `i14.jpg` | Agencement et ameublement |
 
 Les cartes produits utilisent encore plusieurs visuels illustratifs générés en CSS/SVG ; il ne faut pas présenter ces images de catégories comme des photos contractuelles d’articles.
+Dans le guide de recherche, les résultats réutilisent provisoirement le visuel de leur famille, avec la mention « Illustration provisoire — photo officielle à venir ». Remplacer chaque visuel par une image produit autorisée lorsque les photos officielles seront disponibles.
 
 ## Pour les développeurs et le propriétaire
 

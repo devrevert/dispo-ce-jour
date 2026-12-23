@@ -7,6 +7,9 @@ const STATIC_ROUTES = [
   "compte",
   "favoris",
   "recherche",
+  "recherche-guide",
+  "commande",
+  "commande/confirmation",
   "promotions",
   "conseils",
   "services",
@@ -26,9 +29,9 @@ export default async function StoreRoutePage({
   searchParams,
 }: {
   params: Promise<{ segments: string[] }>;
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; category?: string }>;
 }) {
-  const [{ segments }, { q }] = await Promise.all([params, searchParams]);
+  const [{ segments }, { q, category }] = await Promise.all([params, searchParams]);
   const route = segments.join("/");
   const categoryRoutes = ["catalogue", "catalogue/tout", "catalogue/destockage"];
   const isCategory =
@@ -62,5 +65,5 @@ export default async function StoreRoutePage({
     notFound();
   }
 
-  return <StorePages route={route} query={q ?? ""} />;
+  return <StorePages route={route} query={q ?? ""} guideCategory={category} />;
 }
