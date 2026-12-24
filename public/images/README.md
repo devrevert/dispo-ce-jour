@@ -5,7 +5,9 @@
 - `dispocejour-logo-sans-contour.png` : emblème officiel jaune et noir de l’en-tête et du pied de page.
 - `dispocejour-wordmark.png` : filigrane discret du pied de page.
 - `dispocejour-logo-monochrome.png` : variante monochrome de l’emblème.
-- `i1.jpg` à `i14.jpg` : visuels du menu des familles de produits.
+- `i1.jpg` à `i14.jpg` : anciens visuels de catégories conservés comme solution de repli.
+- `categories/` : photos WebP v2 des familles et sous-familles, utilisées dans la navigation et le guide.
+- `category-banners/` : scènes WebP v1 utilisées en décoration des bandeaux de catégories.
 
 ## Correspondance des visuels de catégories
 

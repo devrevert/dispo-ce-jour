@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { CATEGORIES, PRODUCTS } from "@/lib/catalog";
-import { CATEGORY_IMAGE_CLASSES } from "@/lib/category-navigation";
+import { getCategoryImage } from "@/lib/category-navigation";
 
 interface GuidedFinderProps {
   onClose: () => void;
@@ -12,8 +12,7 @@ interface GuidedFinderProps {
 }
 
 function getCategoryIllustration(slug: string | undefined) {
-  const imageClass = slug ? CATEGORY_IMAGE_CLASSES[slug] : undefined;
-  return imageClass ? `/images/${imageClass}.jpg` : undefined;
+  return slug ? getCategoryImage(slug) : undefined;
 }
 
 function FinderFilterIcon({ attribute }: { attribute: string }) {

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { CATEGORY_NAVIGATION_GROUPS } from "@/lib/category-navigation";
+import { CATEGORY_NAVIGATION_GROUPS, getCategoryImage } from "@/lib/category-navigation";
 
 type CategoryZone = (typeof CATEGORY_NAVIGATION_GROUPS)[number]["id"];
 
@@ -36,11 +36,21 @@ export function CategoryNavigation() {
             </button>
           </h2>
           <div className="tiles" id={`category-tiles-${group.id}`}>
-            {group.tiles.map((tile) => (
-              <Link className={`tile ${tile.cls}`} href={tile.href} key={tile.href} scroll={false}>
-                <span className="name">{tile.label}</span>
-              </Link>
-            ))}
+            {group.tiles.map((tile) => {
+              const slug = tile.href.split("/").pop() ?? "";
+              const image = getCategoryImage(slug);
+              return (
+                <Link
+                  className={`tile ${tile.cls}`}
+                  href={tile.href}
+                  key={tile.href}
+                  scroll={false}
+                  style={image ? { backgroundImage: `url("${image}")` } : undefined}
+                >
+                  <span className="name">{tile.label}</span>
+                </Link>
+              );
+            })}
           </div>
         </section>
       ))}

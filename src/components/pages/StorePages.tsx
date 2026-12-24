@@ -8,7 +8,7 @@ import { Header } from "@/components/layout/Header";
 import { CategoryNavigation } from "@/components/layout/CategoryNavigation";
 import { CylinderConfigurator } from "@/components/pages/CylinderConfigurator";
 import { GuidedFinder } from "@/components/pages/GuidedFinder";
-import { CATEGORY_IMAGE_CLASSES } from "@/lib/category-navigation";
+import { getCategoryBannerImage, getCategoryImage, getSubcategoryImage } from "@/lib/category-navigation";
 import {
   CATEGORIES,
   CATEGORY_SUBCATEGORIES,
@@ -330,6 +330,7 @@ export function StorePages({ route: rawRoute, query, guideCategory }: StorePages
     const parentCategory = CATEGORIES.find((category) => category.children.some((child) => child === slug));
     const bannerKey = slug === "quincaillerie-serrurerie" ? "quincaillerie" : slug || "catalogue";
     const banner = CATEGORY_BANNERS[bannerKey] ?? [`Trouvez votre bonheur : ${title}`, "Recherche guidée, étape par étape."];
+    const bannerImage = getCategoryBannerImage(slug);
     const productsForFilters = activeSearchQuery
       ? displayedProducts.filter((product) => matchesCatalogSearch(product, activeSearchQuery))
       : displayedProducts;
@@ -384,7 +385,15 @@ export function StorePages({ route: rawRoute, query, guideCategory }: StorePages
                 {subcategory && <> <span aria-hidden="true">/</span> <span className="xcr">{subcategory.name}</span></>}
               </nav>
             </div>
-            <section className="xban" aria-label="Recherche guidée">
+            <section
+              className="xban"
+              aria-label="Recherche guidée"
+              style={bannerImage ? {
+                backgroundImage: `linear-gradient(90deg, #FFC800 0%, #FFC800 48%, rgba(255, 200, 0, .72) 100%), url("${bannerImage}")`,
+                backgroundPosition: "center",
+                backgroundSize: "cover",
+              } : undefined}
+            >
               <h1>{banner[0]}</h1>
               <p>{banner[1]}</p>
               <button
@@ -409,29 +418,40 @@ export function StorePages({ route: rawRoute, query, guideCategory }: StorePages
         <div className="xpg body">
         {children.length > 0 && (
           <div className="xsubs" id="xsubs">
-            {children.map((category) => (
-              <Link className="xsub" key={category.slug} href={`/catalogue/${category.slug}`} scroll={false}>
-                <span className={`category-visual ${category.slug}`} aria-hidden="true" />
-                {category.name}
-                <small>Voir les produits</small>
-              </Link>
-            ))}
+            {children.map((category) => {
+              const image = getCategoryImage(category.slug);
+              return (
+                <Link className="xsub" key={category.slug} href={`/catalogue/${category.slug}`} scroll={false}>
+                  <span
+                    className={`category-visual ${category.slug}${image ? " has-image" : ""}`}
+                    aria-hidden="true"
+                    style={image ? { backgroundImage: `url("${image}")` } : undefined}
+                  />
+                  {category.name}
+                  <small>Voir les produits</small>
+                </Link>
+              );
+            })}
           </div>
         )}
         {familySubcategories.length > 0 && (
           <>
             <nav className="xsubs xfamily-subs" id="xsubs" aria-label={`Sous-familles de ${rootCategory?.name ?? title}`}>
-              {familySubcategories.map((item) => (
-                <Link
-                  aria-current={item.slug === subcategorySlug ? "page" : undefined}
-                  className={`xsub xfamily-sub ${CATEGORY_IMAGE_CLASSES[slug] ?? ""}`}
-                  key={item.slug}
-                  href={`/catalogue/${slug}/${item.slug}`}
-                  scroll={false}
-                >
-                  <span>{item.name}</span>
-                </Link>
-              ))}
+              {familySubcategories.map((item) => {
+                const image = getSubcategoryImage(slug, item.slug);
+                return (
+                  <Link
+                    aria-current={item.slug === subcategorySlug ? "page" : undefined}
+                    className="xsub xfamily-sub"
+                    key={item.slug}
+                    href={`/catalogue/${slug}/${item.slug}`}
+                    scroll={false}
+                    style={image ? { backgroundImage: `url("${image}")` } : undefined}
+                  >
+                    <span>{item.name}</span>
+                  </Link>
+                );
+              })}
             </nav>
             <h2 className="xfamily-all">{subcategory?.name ?? "Tout voir"}</h2>
           </>
