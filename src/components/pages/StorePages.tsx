@@ -14,14 +14,16 @@ import {
   CATEGORY_SUBCATEGORIES,
   INFORMATION_PAGES,
   matchesCatalogSearch,
-  PRODUCTS,
   type StoreProduct,
 } from "@/lib/catalog";
+import type { PublishedSitePage } from "@/lib/site-content-contract";
 
 interface StorePagesProps {
   route: string;
   query: string;
   guideCategory?: string;
+  products: StoreProduct[];
+  cmsPage?: PublishedSitePage | null;
 }
 
 interface CartLine {
@@ -138,13 +140,22 @@ function ProductCard({
   const discount = product.oldPrice
     ? Math.round((1 - (product.price ?? 0) / product.oldPrice) * 100)
     : 0;
+  const imageUrl = product.imageUrl ?? getCategoryImage(product.category);
 
   return (
     <article className="vc">
-      <div className={`vc-ph product-category-${product.category}${product.category === "cylindres" ? " has-artwork" : ""}`}>
-        {product.category === "cylindres" && <CylinderArtwork product={product} />}
+      <div className={`vc-ph product-category-${product.category}`}>
+        {imageUrl && (
+          <span
+            className="vc-product-photo"
+            role="img"
+            aria-label={product.imageAlt ?? product.name}
+            style={{ backgroundImage: `url("${imageUrl}")` }}
+          />
+        )}
         {product.tag && <span className={`vc-tag ${product.tag === "Populaire" ? "popular" : "new"}`}>{product.tag}</span>}
         {product.badge && <span className="vc-b">{product.badge}</span>}
+        {product.availability === "on_order" && <span className="vc-b">Sur commande</span>}
         {discount > 0 && <span className="vc-off">-{discount}%</span>}
         <button
           className="favorite-toggle"
@@ -157,39 +168,25 @@ function ProductCard({
         </button>
       </div>
       <h3 className="vc-n">{product.name}</h3>
-      <div className="vc-from">à partir de</div>
+      <div className="vc-from">Prix TTC</div>
       <div className={`vc-p ${product.price === undefined ? "tbd" : ""}`}>
         {formatPrice(product.price)}
         {product.oldPrice !== undefined && <s>{formatPrice(product.oldPrice)}</s>}
       </div>
-      <div className="vc-r">
-        <span className="vc-st" style={{ "--p": `${(product.rating / 5) * 100}%` } as React.CSSProperties} aria-label={`${product.rating} sur 5`}>
-          ★★★★★
-        </span>
-        <span>{product.reviews} avis</span>
-      </div>
+      {product.rating !== undefined && product.reviews !== undefined && product.reviews > 0 && (
+        <div className="vc-r">
+          <span className="vc-st" style={{ "--p": `${(product.rating / 5) * 100}%` } as React.CSSProperties} aria-label={`${product.rating} sur 5`}>
+            ★★★★★
+          </span>
+          <span>{product.reviews} avis</span>
+        </div>
+      )}
       <Link className="vc-btn" href={productHref(product)}>Voir le produit</Link>
     </article>
   );
 }
 
-function CylinderArtwork({ product }: { product: StoreProduct }) {
-  const tints = ["#E8EEF1", "#F3F5F6", "#FDF1DC", "#FFF6D1"];
-  const tint = tints[product.id % tints.length];
-  return (
-    <svg viewBox="0 0 120 134" role="img" aria-label={`${product.name} (visuel provisoire)`}>
-      <rect width="120" height="134" rx="8" fill="#F3F5F6" />
-      <rect x="15" y="12" width="90" height="106" rx="10" fill={tint} />
-      <rect x="22" y="49" width="76" height="29" rx="6" fill="#C9D0D4" stroke="#8A9298" strokeWidth="3" />
-      <circle cx="45" cy="63" r="9" fill="#8A9298" />
-      <rect x="42" y="60" width="6" height="9" fill="#23282C" />
-      <rect x="64" y="53" width="28" height="21" fill="#E3E8EB" />
-      <text x="60" y="111" textAnchor="middle" fontSize="7" fill="#5B676D">DCJ-CYL-{product.id}</text>
-    </svg>
-  );
-}
-
-export function StorePages({ route: rawRoute, query, guideCategory }: StorePagesProps) {
+export function StorePages({ route: rawRoute, query, guideCategory, products, cmsPage }: StorePagesProps) {
   const router = useRouter();
   const route = PAGE_ALIASES[rawRoute] ?? rawRoute;
   const initialGuideCategory = CATEGORIES.find(
@@ -260,6 +257,12 @@ export function StorePages({ route: rawRoute, query, guideCategory }: StorePages
   const addToCart = (product: StoreProduct) => {
     const id = `product-${product.id}`;
     const existing = cart.find((line) => line.id === id);
+    const requestedQuantity = (existing?.quantity ?? 0) + quantity;
+    if (product.maxOrderQuantity !== null && product.maxOrderQuantity !== undefined && requestedQuantity > product.maxOrderQuantity) {
+      setPageMessage(`La limite de réapprovisionnement pour cet article est de ${product.maxOrderQuantity}.`);
+      return;
+    }
+    setPageMessage("");
     const next = existing
       ? cart.map((line) => line.id === id ? { ...line, quantity: line.quantity + quantity } : line)
       : [...cart, { id, name: product.name, price: product.price, quantity }];
@@ -275,22 +278,22 @@ export function StorePages({ route: rawRoute, query, guideCategory }: StorePages
 
   const displayedProducts = useMemo(() => {
     if (route === "promotions" || route === "catalogue/destockage") {
-      return PRODUCTS.filter((product) => product.oldPrice !== undefined);
+      return products.filter((product) => product.oldPrice !== undefined && product.price !== undefined && product.oldPrice > product.price);
     }
-    if (route === "catalogue" || route === "catalogue/tout") return PRODUCTS;
+    if (route === "catalogue" || route === "catalogue/tout") return products;
     const [, slug, subcategorySlug] = route.startsWith("catalogue/") ? route.split("/") : [];
-    if (slug === "electricite") return PRODUCTS.filter((product) => ELECTRIC_CATEGORIES.includes(product.category));
+    if (slug === "electricite") return products.filter((product) => ELECTRIC_CATEGORIES.includes(product.category));
     if (slug === "quincaillerie-serrurerie" || slug === "quincaillerie") {
-      return PRODUCTS.filter((product) => LOCK_CATEGORIES.includes(product.category));
+      return products.filter((product) => LOCK_CATEGORIES.includes(product.category));
     }
-    return PRODUCTS.filter((product) =>
+    return products.filter((product) =>
       product.category === slug && (!subcategorySlug || product.subcategory === subcategorySlug),
     );
-  }, [route]);
+  }, [products, route]);
 
   const activeSearchQuery = liveSearchQuery.trim();
   const searchResults = activeSearchQuery
-    ? PRODUCTS.filter((product) => matchesCatalogSearch(product, activeSearchQuery))
+    ? products.filter((product) => matchesCatalogSearch(product, activeSearchQuery))
     : displayedProducts;
 
   const updateFilter = (name: string, value: string) => {
@@ -540,9 +543,10 @@ export function StorePages({ route: rawRoute, query, guideCategory }: StorePages
   };
 
   const renderProduct = (id: number) => {
-    const product = PRODUCTS.find((item) => item.id === id);
+    const product = products.find((item) => item.id === id);
     if (!product) return <div className="xpg"><h1>Produit introuvable</h1><Link className="xbtn" href="/catalogue">Retour au catalogue</Link></div>;
     const category = CATEGORIES.find((item) => item.slug === product.category);
+    const imageUrl = product.imageUrl ?? getCategoryImage(product.category);
 
     return (
       <div className="xpg">
@@ -552,15 +556,28 @@ export function StorePages({ route: rawRoute, query, guideCategory }: StorePages
         </nav>
         <div className="xprod">
           <div className={`vc-ph product-visual product-category-${product.category}`}>
+            {imageUrl && (
+              <span
+                className="vc-product-photo"
+                role="img"
+                aria-label={product.imageAlt ?? product.name}
+                style={{ backgroundImage: `url("${imageUrl}")` }}
+              />
+            )}
             {product.badge && <span className="vc-b">{product.badge}</span>}
+            {product.availability === "on_order" && <span className="vc-b">Sur commande</span>}
           </div>
           <div>
             <h1>{product.name}</h1>
-            <div className="vc-r">
-              <span className="vc-st" style={{ "--p": `${(product.rating / 5) * 100}%` } as React.CSSProperties} aria-label={`${product.rating} sur 5`}>★★★★★</span>
-              <span>{product.reviews} avis</span>
-            </div>
+            {product.rating !== undefined && product.reviews !== undefined && product.reviews > 0 && (
+              <div className="vc-r">
+                <span className="vc-st" style={{ "--p": `${(product.rating / 5) * 100}%` } as React.CSSProperties} aria-label={`${product.rating} sur 5`}>★★★★★</span>
+                <span>{product.reviews} avis</span>
+              </div>
+            )}
             <p>{product.description}</p>
+            {product.reference && <p>Référence : {product.reference}</p>}
+            {product.availability === "on_order" && <p>Article disponible sur réapprovisionnement.</p>}
             <div className="vc-p">{formatPrice(product.price)}{product.oldPrice !== undefined && <s>{formatPrice(product.oldPrice)}</s>}</div>
             {product.attributes && Object.keys(product.attributes).length > 0 && (
               <table className="xtbl" aria-label="Caractéristiques du produit">
@@ -657,7 +674,7 @@ export function StorePages({ route: rawRoute, query, guideCategory }: StorePages
     content = (
       <div className="xpg">
         <h1>Finaliser la commande</h1>
-        <p>Parcours de démonstration : aucun paiement ni ordre d’achat ne sera transmis.</p>
+        <p className="xwarn">Les commandes et paiements en ligne ne sont pas activés. Votre panier est conservé uniquement dans ce navigateur et n’est pas transmis au serveur.</p>
         {cart.length === 0 ? (
           <><p>Votre panier est vide.</p><Link className="xbtn" href="/catalogue">Découvrir le catalogue</Link></>
         ) : (
@@ -670,7 +687,7 @@ export function StorePages({ route: rawRoute, query, guideCategory }: StorePages
             <p><strong>Total des prix connus : {formatPrice(knownTotal)}</strong></p>
             <div className="xf">
               <Link className="xbtn alt" href="/panier">Retour au panier</Link>
-              <Link className="xbtn" href="/commande/confirmation">Continuer</Link>
+              <Link className="xbtn" href="/contact">Contacter REVERT</Link>
             </div>
           </>
         )}
@@ -679,8 +696,8 @@ export function StorePages({ route: rawRoute, query, guideCategory }: StorePages
   } else if (normalizedRoute === "commande/confirmation") {
     content = (
       <div className="xpg">
-        <h1>Étape de commande</h1>
-        <p>Cette page est une maquette : aucune commande n’a été enregistrée et aucun paiement n’a été effectué.</p>
+        <h1>Commande non enregistrée</h1>
+        <p className="xwarn">Aucune commande n’a été créée et aucun paiement n’a été effectué. Les achats en ligne ne sont pas disponibles sur cette version du site.</p>
         <div className="xf">
           <Link className="xbtn" href="/panier">Retour au panier</Link>
           <Link className="xbtn alt" href="/catalogue">Retour au catalogue</Link>
@@ -688,7 +705,7 @@ export function StorePages({ route: rawRoute, query, guideCategory }: StorePages
       </div>
     );
   } else if (normalizedRoute === "favoris") {
-    const favoriteProducts = PRODUCTS.filter((product) => favorites.includes(String(product.id)));
+    const favoriteProducts = products.filter((product) => favorites.includes(String(product.id)));
     content = <div className="xpg"><h1>Mes favoris</h1>{renderProducts(favoriteProducts)}</div>;
   } else if (normalizedRoute === "recherche") {
     content = <div className="xpg"><h1>Résultats de recherche</h1><p>{activeSearchQuery ? `Recherche : « ${activeSearchQuery} »` : "Saisissez un terme dans la barre de recherche."}</p>{renderProducts(searchResults)}</div>;
@@ -696,6 +713,7 @@ export function StorePages({ route: rawRoute, query, guideCategory }: StorePages
     content = (
       <GuidedFinder
         initialCategorySlug={initialGuideCategory}
+        products={products}
         onClose={() => router.push(initialGuideCategory ? `/catalogue/${initialGuideCategory}` : "/")}
       />
     );
@@ -730,9 +748,10 @@ export function StorePages({ route: rawRoute, query, guideCategory }: StorePages
   } else if (normalizedRoute === "suivi-commande") {
     content = (
       <div className="xpg info-page">
-        <h1>{INFORMATION_PAGES["suivi-commande"].title}</h1>
-        {INFORMATION_PAGES["suivi-commande"].paragraphs?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-        {INFORMATION_PAGES["suivi-commande"].sections?.map((section) => (
+        <h1>{cmsPage?.titre ?? INFORMATION_PAGES["suivi-commande"].title}</h1>
+        {cmsPage?.contenu.notice && <p className="info-notice">{cmsPage.contenu.notice}</p>}
+        {(cmsPage?.contenu.paragraphs ?? INFORMATION_PAGES["suivi-commande"].paragraphs)?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+        {!cmsPage && INFORMATION_PAGES["suivi-commande"].sections?.map((section) => (
           <section className="info-section" key={section.heading}>
             <h2>{section.heading}</h2>
             {section.paragraphs?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
@@ -744,10 +763,10 @@ export function StorePages({ route: rawRoute, query, guideCategory }: StorePages
   } else if (info) {
     content = (
       <article className="xpg info-page">
-        <h1>{info.title}</h1>
-        {info.notice && <p className="info-notice">{info.notice}</p>}
-        {info.paragraphs?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-        {info.sections?.map((section) => (
+        <h1>{cmsPage?.titre ?? info.title}</h1>
+        {(cmsPage?.contenu.notice ?? (!cmsPage ? info.notice : null)) && <p className="info-notice">{cmsPage?.contenu.notice ?? info.notice}</p>}
+        {(cmsPage?.contenu.paragraphs ?? info.paragraphs)?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+        {!cmsPage && info.sections?.map((section) => (
           <section className="info-section" key={section.heading}>
             <h2>{section.heading}</h2>
             {section.paragraphs?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}

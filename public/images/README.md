@@ -5,32 +5,48 @@
 - `dispocejour-logo-sans-contour.png` : emblème officiel jaune et noir de l’en-tête et du pied de page.
 - `dispocejour-wordmark.png` : filigrane discret du pied de page.
 - `dispocejour-logo-monochrome.png` : variante monochrome de l’emblème.
-- `i1.jpg` à `i14.jpg` : anciens visuels de catégories conservés comme solution de repli.
-- `categories/` : photos WebP v2 des familles et sous-familles, utilisées dans la navigation et le guide.
-- `category-banners/` : scènes WebP v1 utilisées en décoration des bandeaux de catégories.
 
-## Correspondance des visuels de catégories
+## Photos des catégories
 
-| Fichier | Famille montrée sur l’accueil |
-| --- | --- |
-| `i1.jpg` | Éclairage |
-| `i2.jpg` | Appareillage et tableaux électriques |
-| `i3.jpg` | Mesure et détection |
-| `i4.jpg` | Câbles, rallonges et multiprises |
-| `i5.jpg` | Conduits et cheminement |
-| `i6.jpg` | Consommables |
-| `i7.jpg` | Équipements de portes et fenêtres |
-| `i8.jpg` | Serrures et verrous |
-| `i9.jpg` | Cylindres |
-| `i10.jpg` | Contrôle d’accès et protection |
-| `i11.jpg` | Portails, garage et ferrures |
-| `i12.jpg` | Coffres et armoires à clés |
-| `i13.jpg` | Boîtes aux lettres |
-| `i14.jpg` | Agencement et ameublement |
+Les photos des catégories proviennent de deux lots fournis pour le site et sont intégrées au dépôt au format WebP :
 
-Les cartes produits utilisent encore plusieurs visuels illustratifs générés en CSS/SVG ; il ne faut pas présenter ces images de catégories comme des photos contractuelles d’articles.
-Dans le guide de recherche, les résultats réutilisent provisoirement le visuel de leur famille, avec la mention « Illustration provisoire — photo officielle à venir ». Remplacer chaque visuel par une image produit autorisée lorsque les photos officielles seront disponibles.
+- `categories/` contient les 80 visuels du lot `photo-v2.zip`, organisés par univers, famille, puis sous-famille.
+- `category-banners/` contient les 16 visuels du lot `photo-v1.zip`, utilisés comme décor des bannières de pages catalogue.
+- `i1.jpg` à `i14.jpg` sont d’anciens visuels conservés pour compatibilité ou repli ; les nouvelles correspondances utilisent les images WebP.
+
+Les slugs et chemins associés sont centralisés dans [`src/lib/category-navigation.ts`](../../src/lib/category-navigation.ts) :
+
+| Identifiant | Photo de catégorie v2 | Bannière v1 |
+| --- | --- | --- |
+| `electricite` | `categories/electricite/electricite.webp` | `category-banners/electricite/electricite.webp` |
+| `eclairage` | `categories/electricite/famille/eclairage/eclairage.webp` | `category-banners/electricite/eclairage/eclairage.webp` |
+| `appareillage` | `categories/electricite/famille/appareillage-tableau-electrique/appareillage-tableau-electrique.webp` | `category-banners/electricite/appareillage-tableau-electrique/appareillage-tableau-electrique.webp` |
+| `mesure` | `categories/electricite/famille/mesure-detection/mesure-detection.webp` | `category-banners/electricite/mesure-detection/mesure-detection.webp` |
+| `cables` | `categories/electricite/famille/cable-rallonge/cable-rallonge.webp` | `category-banners/electricite/cable-rallonge/cable-rallonge.webp` |
+| `conduits` | `categories/electricite/famille/conduit/conduit.webp` | `category-banners/electricite/conduit/conduit.webp` |
+| `consommable` | `categories/electricite/famille/consommable/consommable.webp` | `category-banners/electricite/consommable/consommable.webp` |
+| `quincaillerie-serrurerie` | `categories/serrurerie/serrurerie.webp` | `category-banners/serrurerie/serrurerie.webp` |
+| `portes-fenetres` | `categories/serrurerie/famille/equipement-porte-fenetre/equipement-porte-fenetre.webp` | `category-banners/serrurerie/equipement-porte-fenetre/equipement-porte-fenetre.webp` |
+| `serrures` | `categories/serrurerie/famille/verrou-serrure-cadena/verrou-serrure-cadena.webp` | `category-banners/serrurerie/verrou-serrure-cadena/verrou-serrure-cadena.webp` |
+| `cylindres` | `categories/serrurerie/famille/cylindre/cylindre.webp` | `category-banners/serrurerie/cylindre/cylindre.webp` |
+| `controle-acces` | `categories/serrurerie/famille/controle-acces/controle-acces.webp` | `category-banners/serrurerie/controle-acces/controle-acces.webp` |
+| `portails` | `categories/serrurerie/famille/portail/portail.webp` | `category-banners/serrurerie/portail/portail.webp` |
+| `coffres` | `categories/serrurerie/famille/coffre-boite-cle/coffre-boite-cle.webp` | `category-banners/serrurerie/coffre-boite-cle/coffre-boite-cle.webp` |
+| `boites-lettres` | `categories/serrurerie/famille/boite-lettre/boite-lettre.webp` | `category-banners/serrurerie/boite-lettre/boite-lettre.webp` |
+| `agencement` | `categories/serrurerie/famille/agencement-ameublement/agencement-ameublement.webp` | `category-banners/serrurerie/agencement-ameublement/agencement-ameublement.webp` |
+
+Les visuels de sous-familles sont répertoriés dans `SUBCATEGORY_IMAGES` dans le même module. Le chemin public est construit sous `categories/<univers>/famille/<famille>/sous-famille/`. L’identifiant utilisé par le catalogue doit correspondre à la clé de la table ; si un fichier est renommé ou déplacé, mettre à jour la correspondance en même temps.
+
+### Où sont affichées les images ?
+
+- `CategoryNavigation.tsx` utilise les images v2 dans les tuiles de navigation.
+- `GuidedFinder.tsx` illustre les choix de catégorie du guide.
+- `StorePages.tsx` utilise les images v2 pour les catégories et sous-familles, et les images v1 pour les bannières de catalogue.
+
+Les anciennes photos `i1.jpg` à `i14.jpg` correspondent aux familles suivantes : éclairage, appareillage et tableaux électriques, mesure et détection, câbles et rallonges, conduits, consommables, équipements de portes et fenêtres, serrures, cylindres, contrôle d’accès, portails, coffres, boîtes aux lettres et agencement.
 
 ## Pour les développeurs et le propriétaire
 
-Les images de ce dossier sont publiques et versionnées avec le code. Pour ajouter une photo produit, la relier explicitement à une référence dans le catalogue, vérifier les droits et renseigner un texte alternatif accessible. Aucun import média ni écran de gestion d’images n’est disponible.
+Tous les fichiers de ce dossier sont publics, servis à partir de `/images/` et versionnés avec le code. Pour ajouter une image de catégorie, la placer dans le dossier correspondant, ajouter ou modifier sa clé dans `category-navigation.ts`, puis vérifier les pages de navigation et de catalogue sur ordinateur et mobile.
+
+Les photos de catégories illustrent des familles de produits ; elles ne sont pas des visuels contractuels d’articles. Les cartes produit peuvent utiliser d’autres illustrations. Pour une photo produit, utiliser un fichier autorisé lié explicitement à la référence concernée et fournir un texte alternatif adapté. Aucun import média ni écran de gestion d’images n’est disponible.

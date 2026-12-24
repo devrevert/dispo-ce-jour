@@ -1,15 +1,11 @@
-# Administration des commandes — prévue
+# Administration des commandes
 
-Dossier réservé à une future gestion des commandes. Il ne contient pas de page et le site actuel n’enregistre pas de commande.
+L’interface active est dans `src/app/admin/commandes/` (et non dans ce dossier de documentation réservé).
 
-## À cadrer
+## Fonctionnement présent
 
-États de commande, paiement, préparation, livraison/retrait, annulation, remboursement, historique des actions, notifications, export et accès aux données clients. Ces règles sont à valider avec l’entreprise et ses prestataires.
+Le personnel autorisé peut consulter les 100 commandes les plus récentes, leurs lignes, le total, l’adresse de livraison et l’état. Seules les transitions `payee` → `en_preparation` → `expediee` → `livree` sont permises et journalisées. L’interface ne permet pas de déclarer un paiement réussi, annuler ou rembourser une transaction.
 
-## Pour les développeurs
+## Limites
 
-Créer d’abord les modèles et API protégées côté serveur. Le contenu du panier local n’est pas une preuve d’achat ; recalculer le total à partir de prix serveur et utiliser des transactions idempotentes.
-
-## Pour le propriétaire
-
-Il n’est pas possible de consulter, accepter ou expédier des commandes dans le prototype. Le panier mène à des écrans de commande de démonstration, mais aucun achat n’est enregistré et aucun paiement n’est effectué.
+La boutique ne crée pas encore de commande réelle et ne déclenche aucun paiement ; l’écran restera vide jusqu’à l’implémentation du checkout. Annulation, remboursement, notifications et suivi transporteur nécessitent des règles métier et des intégrations supplémentaires.

@@ -5,13 +5,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { ELECTRICITE, QUINCAILLERIE } from "@/lib/category-navigation";
+import { ELECTRICITE, getCategoryImage, QUINCAILLERIE } from "@/lib/category-navigation";
 import {
   CATEGORIES,
   CATEGORY_SUBCATEGORIES,
   matchesCatalogSearch,
   normalizeCatalogSearch,
-  PRODUCTS as CATALOG_PRODUCTS,
+  type StoreProduct,
 } from "@/lib/catalog";
 
 const PRODUCT_TABS = [
@@ -24,59 +24,6 @@ const PRODUCT_TABS = [
 
 type ProductTab = (typeof PRODUCT_TABS)[number]["id"];
 
-function productNameKey(name: string) {
-  return normalizeCatalogSearch(name).replace(/(\d)\s*x\s*(\d)/g, "$1x$2");
-}
-
-interface Product {
-  name: string;
-  price: number;
-  oldPrice?: number;
-  rating: number;
-  reviews: number;
-  badge: string;
-}
-
-const PRODUCTS: Record<ProductTab, Product[]> = {
-  populaire: [
-    { name: "Cadenas haute sécurité à anse protégée 80 mm", price: 130.9, rating: 4.8, reviews: 204, badge: "10 ans" },
-    { name: "Barillet renforcé magnétique double entrée", price: 182, rating: 4.7, reviews: 126, badge: "10 ans" },
-    { name: "Ampoule LED connectée E27 6,8 W", price: 24.9, rating: 4.5, reviews: 138, badge: "A++" },
-    { name: "Disjoncteur différentiel 40 A type A", price: 39.9, rating: 4.6, reviews: 87, badge: "" },
-  ],
-  destockage: [
-    { name: "Lot de 4 cadenas haute sécurité", price: 39.9, oldPrice: 79.9, rating: 4.7, reviews: 64, badge: "10 ans" },
-    { name: "Enrouleur de chantier 25 m", price: 49.9, oldPrice: 89.9, rating: 4.5, reviews: 41, badge: "" },
-    { name: "Coffre-fort à code 25 L", price: 89, oldPrice: 149, rating: 4.6, reviews: 33, badge: "" },
-    { name: "Prise étanche IP44, lot de 6", price: 12.9, oldPrice: 24.9, rating: 4.3, reviews: 58, badge: "" },
-  ],
-  nouveaute: [
-    { name: "Poignées de porte noires, lot de 5 paires", price: 10, rating: 4.8, reviews: 19, badge: "" },
-    { name: "Barillet connecté à empreinte", price: 149, rating: 4.6, reviews: 12, badge: "10 ans" },
-    { name: "Détecteur de tension à écran LCD", price: 29.9, rating: 4.5, reviews: 23, badge: "" },
-    { name: "Ampoule à filament ambrée E27", price: 6.9, rating: 4.4, reviews: 31, badge: "A++" },
-  ],
-  promotion: [
-    { name: "Disjoncteur différentiel 40 A type A", price: 27.9, oldPrice: 39.9, rating: 4.6, reviews: 87, badge: "" },
-    { name: "Pack de 4 ampoules LED E27", price: 9.9, oldPrice: 14.9, rating: 4.5, reviews: 210, badge: "A++" },
-    { name: "Cadenas laiton 50 mm", price: 12.9, oldPrice: 16.9, rating: 4.4, reviews: 167, badge: "" },
-    { name: "Rallonge électrique 10 m 3G1,5", price: 14.9, oldPrice: 19.9, rating: 4.7, reviews: 244, badge: "" },
-  ],
-  bonplan: [
-    { name: "Lot de 10 ampoules LED GLS E27", price: 14.9, oldPrice: 29.9, rating: 4.6, reviews: 175, badge: "A++" },
-    { name: "Lot de 5 barillets 30 x 30", price: 49, rating: 4.5, reviews: 38, badge: "" },
-    { name: "Rallonge électrique 5 m", price: 7.9, rating: 4.5, reviews: 402, badge: "" },
-    { name: "Kit de visserie, 300 pièces", price: 12.9, rating: 4.4, reviews: 129, badge: "" },
-  ],
-};
-
-const REVIEWS = [
-  { name: "Jawel", date: "24/11/2026", rating: 5, text: "Super design !", verified: true, product: "Poignée de porte blindée" },
-  { name: "Xavier", date: "24/11/2026", rating: 5, text: "Je recommande ce produit fortement.", verified: true, product: "Cylindre à bouton Velix" },
-  { name: "Sophie", date: "22/11/2026", rating: 5, text: "Livraison rapide et produit conforme.", verified: true, product: "Rallonge électrique 25 m" },
-  { name: "Karim", date: "21/11/2026", rating: 4, text: "Bon rapport qualité-prix.", verified: true, product: "Disjoncteur différentiel" },
-];
-
 export default function HomePage() {
   const router = useRouter();
   const [openZone, setOpenZone] = useState<"l" | "r" | null>(null);
@@ -87,7 +34,30 @@ export default function HomePage() {
   const [showAbout, setShowAbout] = useState(false);
   const [showToTop, setShowToTop] = useState(false);
   const [liveSearchQuery, setLiveSearchQuery] = useState("");
+  const [catalogProducts, setCatalogProducts] = useState<StoreProduct[]>([]);
+  const [catalogError, setCatalogError] = useState("");
+  const [catalogLoading, setCatalogLoading] = useState(true);
   const isLiveSearchOpen = Boolean(liveSearchQuery.trim());
+
+  useEffect(() => {
+    let active = true;
+    async function loadCatalog() {
+      try {
+        const response = await fetch("/api/produits", { cache: "no-store" });
+        const result: { produits?: StoreProduct[]; error?: string } = await response.json();
+        if (!response.ok || !Array.isArray(result.produits)) {
+          throw new Error(result.error ?? "Le catalogue est indisponible.");
+        }
+        if (active) setCatalogProducts(result.produits);
+      } catch (error) {
+        if (active) setCatalogError(error instanceof Error ? error.message : "Le catalogue est indisponible.");
+      } finally {
+        if (active) setCatalogLoading(false);
+      }
+    }
+    void loadCatalog();
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     let lastY = window.scrollY;
@@ -137,13 +107,22 @@ export default function HomePage() {
     }
   };
 
-  const visibleProducts = PRODUCTS[activeTab];
+  const visibleProducts = useMemo(() => {
+    const filtered = catalogProducts.filter((product) => {
+      if (activeTab === "populaire") return product.isPopular;
+      if (activeTab === "destockage") return product.isClearance;
+      if (activeTab === "nouveaute") return product.isNew;
+      if (activeTab === "promotion") return product.oldPrice !== undefined && product.price !== undefined && product.oldPrice > product.price;
+      return product.isGoodDeal;
+    });
+    return filtered.slice(0, 4);
+  }, [activeTab, catalogProducts]);
   const normalizedLiveQuery = normalizeCatalogSearch(liveSearchQuery).trim();
   const liveProducts = useMemo(
     () => normalizedLiveQuery
-      ? CATALOG_PRODUCTS.filter((product) => matchesCatalogSearch(product, liveSearchQuery))
+      ? catalogProducts.filter((product) => matchesCatalogSearch(product, liveSearchQuery))
       : [],
-    [liveSearchQuery, normalizedLiveQuery],
+    [catalogProducts, liveSearchQuery, normalizedLiveQuery],
   );
   const liveGroups = useMemo(() => {
     if (!normalizedLiveQuery) return [];
@@ -211,16 +190,20 @@ export default function HomePage() {
             </button>
           </h1>
           <div className="tiles">
-            {ELECTRICITE.map((tile) => (
-              <Link
-                key={tile.label}
-                href={tile.href}
-                className={`tile ${tile.cls}`}
-                scroll={false}
-              >
-                <span className="name">{tile.label}</span>
-              </Link>
-            ))}
+            {ELECTRICITE.map((tile) => {
+              const image = getCategoryImage(tile.href.split("/").pop() ?? "");
+              return (
+                <Link
+                  key={tile.label}
+                  href={tile.href}
+                  className={`tile ${tile.cls}`}
+                  scroll={false}
+                  style={image ? { backgroundImage: `url("${image}")` } : undefined}
+                >
+                  <span className="name">{tile.label}</span>
+                </Link>
+              );
+            })}
           </div>
         </section>
 
@@ -241,15 +224,19 @@ export default function HomePage() {
             </button>
           </h2>
           <div className="tiles">
-            {QUINCAILLERIE.map((tile) => (
-              <Link
-                key={tile.label}
-                href={tile.href}
-                className={`tile ${tile.cls}`}
-              >
-                <span className="name">{tile.label}</span>
-              </Link>
-            ))}
+            {QUINCAILLERIE.map((tile) => {
+              const image = getCategoryImage(tile.href.split("/").pop() ?? "");
+              return (
+                <Link
+                  key={tile.label}
+                  href={tile.href}
+                  className={`tile ${tile.cls}`}
+                  style={image ? { backgroundImage: `url("${image}")` } : undefined}
+                >
+                  <span className="name">{tile.label}</span>
+                </Link>
+              );
+            })}
           </div>
         </section>
         {liveSearchQuery.trim() && (
@@ -379,74 +366,47 @@ export default function HomePage() {
         </div>
         <div className="vit-panel" role="tabpanel">
           <div className="vit-wrap">
-            <div className="vit-grid">
-              {visibleProducts.map((product) => {
-                const storeProduct = CATALOG_PRODUCTS.find((item) => productNameKey(item.name) === productNameKey(product.name));
-                const discount = product.oldPrice
-                  ? Math.round((1 - product.price / product.oldPrice) * 100)
-                  : 0;
-                return (
-                  <article className="vc" key={product.name}>
-                    <div className={`vc-ph${storeProduct ? ` product-category-${storeProduct.category}` : ""}`}>
-                      <span className="vc-tag">{activeTab}</span>
-                      {product.badge && (
-                        <span className={`vc-b ${product.badge === "A++" ? "eco" : ""}`}>{product.badge}</span>
-                      )}
-                      {discount > 0 && <span className="vc-off">-{discount}%</span>}
-                    </div>
-                    <h3 className="vc-n">{product.name}</h3>
-                    <div className="vc-from">à partir de</div>
-                    <div className="vc-p">
-                      {product.price.toLocaleString("fr-FR", { minimumFractionDigits: 2 })} €
-                      {product.oldPrice && (
-                        <s>{product.oldPrice.toLocaleString("fr-FR", { minimumFractionDigits: 2 })} €</s>
-                      )}
-                    </div>
-                    <div className="vc-r">
-                      <span className="vc-st" style={{ "--p": `${product.rating / 5 * 100}%` } as React.CSSProperties} aria-label={`${product.rating} sur 5`}>
-                        ★★★★★
-                      </span>
-                      <span>{product.reviews} avis</span>
-                    </div>
-                    <Link
-                      className="vc-btn"
-                      href={storeProduct ? `/produit/${storeProduct.id}` : `/catalogue/${activeTab === "destockage" ? "destockage" : "tout"}`}
-                    >
-                      Voir le produit
-                    </Link>
-                  </article>
-                );
-              })}
-            </div>
+            {catalogLoading ? <p role="status">Chargement des produits…</p> : catalogError ? (
+              <p className="admin-error" role="alert">{catalogError}</p>
+            ) : visibleProducts.length ? (
+              <div className="vit-grid">
+                {visibleProducts.map((product) => {
+                  const imageUrl = product.imageUrl ?? getCategoryImage(product.category);
+                  const discount = product.oldPrice && product.price
+                    ? Math.round((1 - product.price / product.oldPrice) * 100)
+                    : 0;
+                  return (
+                    <article className="vc" key={product.id}>
+                      <div className={`vc-ph product-category-${product.category}`}>
+                        {imageUrl && (
+                          <span
+                            className="vc-product-photo"
+                            role="img"
+                            aria-label={product.imageAlt ?? product.name}
+                            style={{ backgroundImage: `url("${imageUrl}")` }}
+                          />
+                        )}
+                        <span className="vc-tag">{activeTab}</span>
+                        {product.availability === "on_order" && <span className="vc-b">Sur commande</span>}
+                        {discount > 0 && <span className="vc-off">-{discount}%</span>}
+                      </div>
+                      <h3 className="vc-n">{product.name}</h3>
+                      <div className="vc-from">Prix TTC</div>
+                      <div className="vc-p">
+                        {product.price?.toLocaleString("fr-FR", { minimumFractionDigits: 2 })} €
+                        {product.oldPrice && <s>{product.oldPrice.toLocaleString("fr-FR", { minimumFractionDigits: 2 })} €</s>}
+                      </div>
+                      <Link className="vc-btn" href={`/produit/${product.id}`}>Voir le produit</Link>
+                    </article>
+                  );
+                })}
+              </div>
+            ) : <p>Aucun produit n’est publié dans cette sélection pour le moment.</p>}
           </div>
         </div>
       </section>
 
       <main>
-        <section className="rv" id="avis" aria-label="Avis clients">
-          <h2 className="big">Vos avis</h2>
-          <div className="rv-wrap">
-            <div className="rv-track">
-              {[...REVIEWS, ...REVIEWS].map((review, index) => (
-                <article className="rv-card" key={`${review.name}-${index}`} aria-hidden={index >= REVIEWS.length}>
-                  <div className="rv-top">
-                    <div>
-                      <div className="rv-name">{review.name}</div>
-                      {review.verified && <div className="rv-ver"><i />utilisateur vérifié</div>}
-                    </div>
-                    <div className="rv-date">{review.date}</div>
-                  </div>
-                  <div className="rv-st" style={{ "--p": `${review.rating / 5 * 100}%` } as React.CSSProperties} aria-label={`${review.rating} sur 5`}>
-                    ★★★★★
-                  </div>
-                  <p className="rv-q">{review.text}</p>
-                  <div className="rv-prod">{review.product}</div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
         <section className="dj-about" id="apropos">
           <h2 className="big">Dispo ce Jour :</h2>
           <p className="lead">On vend de l&apos;électricité et de la quincaillerie-serrurerie.<br />Nous appartenons à Revert.</p>

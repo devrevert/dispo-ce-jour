@@ -3,12 +3,13 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { CATEGORIES, PRODUCTS } from "@/lib/catalog";
+import { CATEGORIES, type StoreProduct } from "@/lib/catalog";
 import { getCategoryImage } from "@/lib/category-navigation";
 
 interface GuidedFinderProps {
   onClose: () => void;
   initialCategorySlug?: string;
+  products: StoreProduct[];
 }
 
 function getCategoryIllustration(slug: string | undefined) {
@@ -79,7 +80,7 @@ function FinderFilterIcon({ attribute }: { attribute: string }) {
   );
 }
 
-export function GuidedFinder({ onClose, initialCategorySlug }: GuidedFinderProps) {
+export function GuidedFinder({ onClose, initialCategorySlug, products }: GuidedFinderProps) {
   const [groupSlug, setGroupSlug] = useState<string | null>(null);
   const [categorySlug, setCategorySlug] = useState<string | null>(initialCategorySlug ?? null);
   const [attributes, setAttributes] = useState<Record<string, string>>({});
@@ -107,7 +108,7 @@ export function GuidedFinder({ onClose, initialCategorySlug }: GuidedFinderProps
     : [];
   const category = CATEGORIES.find((item) => item.slug === categorySlug);
   const categoryProducts = categorySlug
-    ? PRODUCTS.filter((product) => product.category === categorySlug)
+    ? products.filter((product) => product.category === categorySlug)
     : [];
   const attributeNames = Array.from(new Set(categoryProducts.flatMap((product) => Object.keys(product.attributes ?? {}))));
   const matchingProducts = categoryProducts.filter((product) =>

@@ -5,13 +5,22 @@ export interface StoreProduct {
   name: string;
   price?: number;
   oldPrice?: number;
-  rating: number;
-  reviews: number;
+  rating?: number;
+  reviews?: number;
   badge?: string;
   tag?: string;
   attributes?: Record<string, string>;
   description: string;
   features: string[];
+  imageUrl?: string;
+  imageAlt?: string;
+  reference?: string;
+  availability?: "in_stock" | "on_order";
+  maxOrderQuantity?: number | null;
+  isPopular?: boolean;
+  isNew?: boolean;
+  isClearance?: boolean;
+  isGoodDeal?: boolean;
 }
 
 export const CATEGORIES = [
@@ -304,11 +313,11 @@ export const INFORMATION_PAGES: Record<string, InformationPageContent> = {
   },
   "suivi-commande": {
     title: "Suivi de commande",
-    paragraphs: ["Le suivi de commande en ligne n’est pas activé sur cette version du site. Le parcours de commande affiché est une démonstration : aucune commande ni aucun paiement n’est transmis."],
+    paragraphs: ["Le suivi en ligne des commandes n’est pas encore activé. L’espace client affiche les commandes enregistrées pour votre compte lorsqu’elles sont disponibles."],
     sections: [
       {
         heading: "Besoin d’aide ?",
-        paragraphs: ["Pour une commande passée directement auprès de REVERT, contactez le magasin avec les informations figurant sur votre justificatif d’achat. Ne saisissez pas de données de commande dans un formulaire de démonstration."],
+        paragraphs: ["Pour une commande passée directement auprès de REVERT, contactez le magasin avec les informations figurant sur votre justificatif d’achat."],
         links: [{ label: "Contacter REVERT par e-mail", href: "mailto:info@revert.fr" }],
       },
     ],
@@ -345,7 +354,7 @@ export const INFORMATION_PAGES: Record<string, InformationPageContent> = {
   "conditions-generales-vente": {
     title: "Conditions générales de vente",
     notice: "Information importante : les achats, la validation de commande et le paiement en ligne ne sont pas activés sur cette version du site. Cette page ne constitue pas encore des conditions générales de vente complètes.",
-    paragraphs: ["Les produits et prix affichés sont présentés à titre informatif et peuvent être des données de démonstration. Aucune commande n’est conclue par l’utilisation du panier ou des écrans de commande actuels."],
+    paragraphs: ["Les achats en ligne ne sont pas activés. Les produits et prix affichés ne peuvent pas être commandés depuis ce site tant que les informations commerciales et les conditions de vente n’ont pas été validées."],
     sections: [
       {
         heading: "Informations sur les produits et les prix",
@@ -404,7 +413,7 @@ export const INFORMATION_PAGES: Record<string, InformationPageContent> = {
   },
   confidentialite: {
     title: "Politique de confidentialité",
-    notice: "Cette information décrit le fonctionnement actuel du site. Elle devra être actualisée si des comptes, commandes, formulaires ou outils de mesure sont activés.",
+    notice: "Cette information décrit le fonctionnement actuel du site et doit être validée par REVERT avant toute mise en production.",
     paragraphs: ["REVERT SA est l’éditeur de DispoceJour.fr et le responsable du traitement des données personnelles lié à ce site, sous réserve de confirmation des informations légales de l’éditeur."],
     sections: [
       {
@@ -412,7 +421,8 @@ export const INFORMATION_PAGES: Record<string, InformationPageContent> = {
         items: [
           "Le panier et les favoris sont conservés dans le stockage local du navigateur, sous les clés dj-cart, dj-cart-count et dj-favorites. Ces informations restent sur l’appareil de l’utilisateur et peuvent être supprimées depuis les réglages du navigateur.",
           "Le terme saisi dans la recherche peut apparaître dans l’adresse de la page afin d’afficher les résultats.",
-          "Les espaces de compte et de suivi de commande sont des démonstrations non connectées : les formulaires affichés ne transmettent pas les informations saisies à REVERT.",
+          "Les comptes clients enregistrent le nom, l’adresse e-mail et un mot de passe haché. Les adresses postales enregistrées sont liées au compte. Les sessions utilisent un cookie strictement nécessaire, protégé contre l’accès JavaScript.",
+          "L’espace client peut afficher l’historique des commandes liées au compte ; le paiement et la création de commandes en ligne ne sont pas activés.",
           "Aucun outil de publicité ou de mesure d’audience tiers n’est intégré au code actuel du site.",
         ],
       },
@@ -422,7 +432,7 @@ export const INFORMATION_PAGES: Record<string, InformationPageContent> = {
       },
       {
         heading: "Destinataires et conservation",
-        paragraphs: ["Les données du panier et des favoris ne sont pas transmises par le navigateur au serveur pour les besoins de ces fonctions. Les journaux techniques, s’ils sont activés, sont accessibles aux personnes habilitées chargées de l’exploitation et de la sécurité. Les durées applicables aux journaux doivent être fixées et documentées par REVERT avant l’ouverture publique du site."],
+        paragraphs: ["Les données de compte et d’adresse sont traitées par le site et conservées dans sa base PostgreSQL. Les durées de conservation des comptes, adresses, journaux techniques et futures commandes doivent être définies et documentées par REVERT avant l’ouverture publique du site. Les données du panier et des favoris restent dans le navigateur."],
       },
       {
         heading: "Vos droits",
@@ -433,8 +443,8 @@ export const INFORMATION_PAGES: Record<string, InformationPageContent> = {
   },
   cookies: {
     title: "Gestion des cookies",
-    notice: "La politique ci-dessous décrit la version actuelle du site; elle devra être revue avant l’ajout d’outils de mesure, de publicité ou de services tiers.",
-    paragraphs: ["Le code actuel de DispoceJour.fr ne dépose pas de cookie de mesure d’audience ou de publicité et ne charge pas de service tiers de suivi."],
+    notice: "La politique ci-dessous décrit la version actuelle du site ; elle devra être revue avant l’ajout d’outils de mesure, de publicité ou de services tiers.",
+    paragraphs: ["Le site n’utilise pas de cookie de mesure d’audience ou de publicité. Un cookie strictement nécessaire permet de maintenir une session lorsque l’utilisateur se connecte à son compte."],
     sections: [
       {
         heading: "Panier et favoris",

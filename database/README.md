@@ -1,21 +1,30 @@
 # Base de données
 
-Ce dossier contient le schéma PostgreSQL prévu pour le futur catalogue administrable. Il ne contient pour l’instant qu’une migration initiale et un dossier vide réservé aux données de départ.
+PostgreSQL alimente le catalogue public, le back-office produits/catégories et les espaces client. Le schéma contient également des tables pour les futures commandes, paiements, contenus et journaux d’administration ; leur présence ne signifie pas que les parcours correspondants sont activés.
 
-## Pour découvrir le projet
+## Démarrage local
 
-Le modèle décrit fournisseurs, marques, catégories, produits, propriétés de matériel électrique et d’éclairage, promotions et lots. Il prépare la gestion centralisée des références et des prix, mais les pages visibles du site utilisent encore des exemples TypeScript statiques : la base n’alimente pas la boutique.
+1. Copier `.env.example` vers `.env.local` et configurer PostgreSQL.
+2. Démarrer Docker Compose avec `npm run db:up`.
+3. Appliquer les migrations avec `npm run db:migrate`.
+4. Créer le premier administrateur avec `npm run admin:create` depuis un terminal interactif.
 
-## Pour les développeurs
+Le volume Docker conserve les données entre les redémarrages. Ne pas le supprimer sans sauvegarde.
 
-- `migrations/001_init_schema.sql` crée les tables et relations initiales.
-- `seeds/` est réservé aux scripts de données de démonstration ; aucun seed n’est fourni.
-- `src/lib/db.ts` construit un pool `pg` à partir de `DATABASE_URL`, mais aucun repository ou endpoint métier ne l’appelle actuellement.
-- `src/types/database.ts` fournit les types TypeScript de quelques entités. Vérifier leur correspondance au schéma avant d’écrire des requêtes.
-- Aucun outil de migration, transaction d’installation ou script de seed n’est déclaré dans `package.json`. Appliquer le SQL manuellement sur une base locale de test après sauvegarde ; ne pas le lancer sur une base de production sans procédure validée.
+## Migrations et scripts
 
-Le schéma n’inclut pas encore comptes, rôles, adresses, commandes, lignes de commande, devis, paiements, livraison, retours, inventaire par dépôt ou valeurs d’attribut génériques.
+- `migrations/001_init_schema.sql` crée le schéma initial du catalogue.
+- `migrations/002_commerce.sql` ajoute utilisateurs, sessions, adresses, commandes, paiements, stock et tables de contenu.
+- `migrations/003_auth_rate_limit.sql` ajoute la limitation des tentatives de connexion.
+- `migrations/004_seed_categories.sql` ajoute les principales familles du catalogue.
+- `migrations/005_product_availability.sql` ajoute visuels, réapprovisionnement et sélections d’accueil.
+- `scripts/migrate.mjs` applique les migrations numérotées une fois chacune, avec verrou et transaction.
+- `scripts/create-admin.mjs` crée un administrateur ; le mot de passe est saisi sans affichage et haché avec scrypt.
+- `scripts/import-revert-catalog.mjs` importe un CSV validé depuis `data/imports/revert/` dans une transaction.
+- `src/lib/db.ts` construit le pool `pg` à partir de `DATABASE_URL`.
 
-## Pour le propriétaire
+Les informations source du catalogue sous `data/imports/revert/` sont exclues de Git. Le catalogue public reste vide tant qu’aucun export Revert n’a été importé.
 
-La migration est une fondation technique, pas un back-office. Elle ne fournit ni écran de saisie, ni import fournisseur, ni synchronisation des stocks et des prix. Les prix SQL sont nommés `prix_ht`; les tarifs du prototype affichés dans le navigateur ne proviennent pas de ces colonnes. Les règles de prix, TVA, promotion et disponibilité doivent être décidées avant la connexion de la boutique.
+## État fonctionnel
+
+Les comptes clients, sessions, adresses et historique des commandes enregistrées sont accessibles. Le back-office expose les commandes existantes, permet uniquement les transitions logistiques autorisées et permet d’éditer le texte des pages d’information. Aucune commande n’est encore créée par la boutique et le paiement Stripe/webhook n’est pas branché. Les bannières/médias et réglages de livraison/fiscalité ne sont pas encore gérés. Les règles par destination doivent être confirmées avant d’activer les paiements.

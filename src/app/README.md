@@ -1,16 +1,18 @@
 # Routes Next.js (`src/app/`)
 
-Ce dossier contient l’App Router, les métadonnées globales, le style commun, la page d’accueil, les routes dynamiques et l’API de santé.
+Ce dossier contient l’App Router, les métadonnées globales, le style commun, les routes publiques, l’espace client, le back-office et les API.
 
 ## Parcours visibles
 
 - `page.tsx` rend l’accueil et son bouton de filtre intelligent.
-- `[...segments]/page.tsx` rend les catalogues, produits, panier, étapes de commande fictives, favoris, compte, configurateur et pages d’information.
-- `api/health/route.ts` est l’unique endpoint API actif ; les dossiers API métier restent réservés.
+- `[...segments]/page.tsx` rend les pages boutique et les textes éditoriaux publiés depuis PostgreSQL.
+- `admin/` fournit les écrans catalogue, catégories, commandes et contenu.
+- `espace-client/`, `compte/` et `inscription/` gèrent le compte client, les adresses et l’historique des commandes.
+- `api/` expose les endpoints de santé, catalogue, authentification, adresses et administration.
 - `layout.tsx` déclare la langue française, la police et les métadonnées.
 - `globals.css` contient les styles partagés.
 
-Les groupes `(admin)` et `(shop)` et plusieurs sous-répertoires sont des emplacements réservés qui ne contiennent pas de pages fonctionnelles ; ils n’ajoutent pas de routes au site à ce stade.
+Les groupes `(admin)` et `(shop)` contiennent de la documentation et des emplacements de rangement ; les routes actuellement actives se trouvent sous `admin/` et `[...segments]/`.
 
 ## Pour les développeurs
 
@@ -18,4 +20,4 @@ Next.js 15 est utilisé. Les paramètres des routes dynamiques sont des promesse
 
 ## Pour le propriétaire
 
-Ce dossier définit les pages visibles, pas un panneau d’administration. Aucun changement de prix ou de commande n’est possible depuis le site actuellement.
+Les ventes en ligne ne sont pas encore actives : le panier reste local et aucune commande ou paiement n’est créé depuis le site. Les écrans de commande du back-office ne peuvent traiter que les commandes enregistrées par un système externe ou une future intégration.

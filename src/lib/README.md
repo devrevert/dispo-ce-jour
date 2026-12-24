@@ -2,15 +2,18 @@
 
 ## Modules actifs
 
-- `catalog.ts` : catégories, produits de démonstration, attributs, descriptifs, caractéristiques et textes de pages d’information.
-- `category-navigation.ts` : univers, familles, liens de navigation et correspondances avec les visuels locaux.
+- `catalog.ts` : arborescence et textes par défaut des pages d’information ; les exemples de produits ne sont pas utilisés comme catalogue public.
+- `category-navigation.ts` : univers, familles, liens de navigation et correspondances des photos v2 de catégories/sous-familles et des bannières v1. Le détail des fichiers est dans [`public/images/README.md`](../../public/images/README.md).
 - `db.ts` : création paresseuse d’un pool PostgreSQL avec `DATABASE_URL`.
+- `store-catalog.ts` : lecture et filtrage des produits publics depuis PostgreSQL.
+- `auth.ts`, `password.ts`, `csrf.ts` : sessions, hachage des mots de passe et contrôles d’origine.
+- `product-validation.ts`, `customer-address.ts`, `site-content.ts` : validation des données du catalogue, des adresses et des pages éditoriales.
 - `utils.ts` : utilitaire de composition de classes CSS.
 
 ## Pour les développeurs
 
-Les pages de boutique consomment `catalog.ts` ; `db.ts` n’est pas encore relié aux routes. Lorsqu’un service métier sera branché, déplacer la lecture des données vers une couche d’accès explicite, traiter les erreurs, valider les données et garder des types alignés avec le schéma SQL.
+Le catalogue public utilise les produits actifs de PostgreSQL via `store-catalog.ts`. `catalog.ts` fournit encore les textes par défaut des pages et l’arborescence utilisée pour la navigation. Le back-office peut remplacer le texte des pages d’information en base ; un brouillon non publié n’est pas montré aux visiteurs.
 
 ## Pour le propriétaire
 
-Les contenus et tarifs de `catalog.ts` sont des exemples de prototype. Leur modification passe par un changement de code et un déploiement. Il n’existe aucun écran d’import ou d’administration.
+Les textes d’information publiés peuvent être gérés depuis `/admin/contenu`. Les pages non publiées utilisent leur texte par défaut. Les produits vendables sont administrés/importés en base ; aucun prix d’exemple statique n’est exposé comme produit public.

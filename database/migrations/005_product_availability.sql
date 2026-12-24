@@ -1,0 +1,11 @@
+ALTER TABLE produits
+  ADD COLUMN IF NOT EXISTS image_alt VARCHAR(255),
+  ADD COLUMN IF NOT EXISTS autoriser_reapprovisionnement BOOLEAN NOT NULL DEFAULT FALSE,
+  ADD COLUMN IF NOT EXISTS max_reapprovisionnement INT
+    CHECK (max_reapprovisionnement IS NULL OR max_reapprovisionnement > 0),
+  ADD COLUMN IF NOT EXISTS prix_barre_ttc NUMERIC(10, 2)
+    CHECK (prix_barre_ttc IS NULL OR prix_barre_ttc >= 0),
+  ADD COLUMN IF NOT EXISTS est_populaire BOOLEAN NOT NULL DEFAULT FALSE,
+  ADD COLUMN IF NOT EXISTS est_nouveaute BOOLEAN NOT NULL DEFAULT FALSE,
+  ADD COLUMN IF NOT EXISTS est_destockage BOOLEAN NOT NULL DEFAULT FALSE,
+  ADD COLUMN IF NOT EXISTS est_bon_plan BOOLEAN NOT NULL DEFAULT FALSE;

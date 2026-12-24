@@ -6,7 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:up": "docker compose --env-file .env.local up -d postgres",
+    "db:migrate": "node scripts/migrate.mjs",
+    "admin:create": "node scripts/create-admin.mjs",
+    "catalogue:import": "node scripts/import-revert-catalog.mjs",
+    "test:catalogue-import": "node --test scripts/import-revert-catalog.test.mjs"
   },
   "dependencies": {
     "next": "15.1.0",

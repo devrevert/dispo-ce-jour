@@ -1,13 +1,23 @@
 # API de l’application
 
-Ce dossier réserve l’espace des endpoints HTTP Next.js. **Une seule API est actuellement implémentée :** `GET /api/health`.
+Les handlers HTTP Next.js exposent les fonctions de santé, catalogue public, comptes client et back-office catalogue. Les commandes et paiements ne sont pas encore disponibles.
 
-Les sous-dossiers `categories/`, `commandes/`, `devis/` et `produits/` sont vides. Leur présence n’implique pas que des API de catalogue, de devis ou de commande soient disponibles.
+## Endpoints présents
 
-## Pour les développeurs
+- `GET /api/health` : santé technique.
+- `GET /api/produits` : produits actifs et publiables, avec règles de visibilité du stock.
+- `/api/clients/session` : connexion et déconnexion du client.
+- `POST /api/clients/inscription` : création de compte.
+- `/api/clients/adresses` et `/api/clients/adresses/[id]` : lecture et gestion des adresses du compte connecté.
+- `/api/admin/session` : session du personnel.
+- `/api/admin/produits` et `/api/admin/produits/[id]` : gestion des produits.
+- `/api/admin/categories` et `/api/admin/categories/[id]` : gestion des catégories.
+- `GET /api/admin/commandes` : liste des commandes récentes pour le personnel.
+- `PATCH /api/admin/commandes/[id]` : progression logistique contrôlée d’une commande payée.
+- `GET /api/admin/pages` et `PUT /api/admin/pages` : édition des pages d’information autorisées.
 
-Avant d’ajouter un endpoint métier, définir son contrat (méthode, schéma d’entrée/sortie, codes d’erreur), validation, authentification, autorisation, journalisation et tests. Ne jamais faire confiance aux montants envoyés par le navigateur. Utiliser des requêtes paramétrées et une transaction pour les écritures liées.
+Les routes d’écriture vérifient l’origine de la requête et l’identité/autorisation côté serveur. Les identifiants d’adresse sont toujours associés à l’utilisateur connecté. Les transitions logistiques sont vérifiées en transaction et journalisées ; l’API ne permet pas de forcer le paiement d’une commande. Les montants transmis par le navigateur ne doivent jamais servir de source de vérité pour une commande.
 
-## Pour le propriétaire
+## Fonctionnalités à venir
 
-L’API actuelle sert uniquement à vérifier que le service répond. Les futurs raccordements stock, commandes, paiements et back-office restent à concevoir et à sécuriser.
+Aucune API de création de commande, devis, paiement, webhook Stripe ou média n’est opérationnelle. Avant leur ajout, définir validation, autorisation, idempotence, journalisation, limites de débit et tests. Les ventes restent désactivées tant que les règles de livraison et de fiscalité ne sont pas approuvées.
