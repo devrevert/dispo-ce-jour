@@ -3,17 +3,20 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
-import { useEffect } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 interface HeaderProps {
+  searchQuery?: string;
   onSearch?: (query: string) => void;
+  onSearchChange?: (query: string) => void;
 }
 
-export function Header({ onSearch }: HeaderProps) {
-  const [query, setQuery] = useState("");
+export function Header({ searchQuery, onSearch, onSearchChange }: HeaderProps) {
+  const [uncontrolledQuery, setUncontrolledQuery] = useState("");
   const [cartCount, setCartCount] = useState(0);
+  const headerRef = useRef<HTMLElement | null>(null);
   const router = useRouter();
+  const query = searchQuery ?? uncontrolledQuery;
 
   useEffect(() => {
     const updateCartCount = () => {
@@ -28,6 +31,28 @@ export function Header({ onSearch }: HeaderProps) {
     };
   }, []);
 
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+
+    const menu = document.querySelector<HTMLElement>(".menu, .route-nav");
+    const measureLayout = () => {
+      document.documentElement.style.setProperty("--hh", `${header.offsetHeight}px`);
+      document.documentElement.style.setProperty("--mh", `${menu?.offsetHeight ?? 0}px`);
+    };
+    const observer = new ResizeObserver(measureLayout);
+
+    observer.observe(header);
+    if (menu) observer.observe(menu);
+    window.addEventListener("resize", measureLayout);
+    measureLayout();
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measureLayout);
+    };
+  }, []);
+
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     const value = query.trim();
@@ -38,17 +63,28 @@ export function Header({ onSearch }: HeaderProps) {
     }
   };
 
+  const handleQueryChange = (value: string) => {
+    if (searchQuery === undefined) setUncontrolledQuery(value);
+    onSearchChange?.(value);
+  };
+
   return (
-    <header className="header" id="header">
+    <header className="header" id="header" ref={headerRef}>
       <Link className="logo" href="/" aria-label="DispoceJour.fr, accueil">
-        <Image
-          className="logo-image"
-          src="/images/dispocejour-wordmark.png"
-          alt=""
-          width={768}
-          height={768}
-          priority
-        />
+        <span className="logo-mark" aria-hidden="true">
+          <Image
+            className="logo-mark-image"
+            src="/images/dispocejour-logo-sans-contour.png"
+            alt=""
+            width={761}
+            height={761}
+            priority
+          />
+        </span>
+        <span>
+          <b>Dispo<small>ce</small><i>Jour</i>.fr</b>
+          <em>Quincaillerie · Serrurerie · Électricité</em>
+        </span>
       </Link>
       <form className="search" role="search" onSubmit={handleSubmit}>
         <svg viewBox="0 0 24 24" fill="none" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>
@@ -57,7 +93,7 @@ export function Header({ onSearch }: HeaderProps) {
           placeholder="Je recherche ce qui est dispo ce jour …"
           aria-label="Rechercher un produit"
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => handleQueryChange(event.target.value)}
         />
         <button type="submit">Chercher</button>
       </form>

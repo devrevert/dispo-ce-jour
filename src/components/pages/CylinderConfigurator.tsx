@@ -564,7 +564,7 @@ export function CylinderConfigurator({ onAddToCart }: CylinderConfiguratorProps)
     <>
       <nav className="xhome" aria-label="Retour à l’accueil">
         <Link href="/">⌂ Revenir à l’accueil</Link>
-        <Link className="back" href="/catalogue/cylindres">← Retour : Cylindres</Link>
+        <Link className="back" href="/catalogue/cylindres" scroll={false}>← Retour : Cylindres</Link>
       </nav>
       <main className="xpg cfg">
         <nav aria-label="Étapes de configuration">

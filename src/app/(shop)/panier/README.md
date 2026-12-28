@@ -1,3 +1,8 @@
+<!-- DISPOCEJOUR-README-BANNER -->
+<p align="center">
+  <img src="../../../../docs/assets/readme-logo-anime.svg" alt="Logo officiel DispoceJour.fr animé" width="160" />
+</p>
+
 # Panier boutique
 
 Dossier réservé à une future route dédiée du panier. Il est vide ; la page de démonstration actuelle est rendue par `StorePages.tsx`.
@@ -13,3 +18,8 @@ Pour passer en production, créer un panier serveur, revalider chaque identifian
 ## Pour le propriétaire
 
 Le panier ne réserve pas de stock et ne garantit ni tarif ni disponibilité.
+
+<!-- DISPOCEJOUR-README-FOOTER -->
+<p align="center">
+  <img src="../../../../public/images/dispocejour-logo-sans-contour.png" alt="Logo officiel DispoceJour.fr" width="88" />
+</p>

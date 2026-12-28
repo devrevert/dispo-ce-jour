@@ -1,12 +1,18 @@
 import { notFound } from "next/navigation";
-import { CATEGORIES, PRODUCTS } from "@/lib/catalog";
+import { CATEGORIES } from "@/lib/catalog";
 import { StorePages } from "@/components/pages/StorePages";
+import { getPublicProducts } from "@/lib/store-catalog";
+import { getPublishedSitePage } from "@/lib/site-content";
+import { isEditableSitePageSlug, SITE_PAGE_ROUTE_ALIASES } from "@/lib/site-content-contract";
 
 const STATIC_ROUTES = [
   "panier",
   "compte",
   "favoris",
   "recherche",
+  "recherche-guide",
+  "commande",
+  "commande/confirmation",
   "promotions",
   "conseils",
   "services",
@@ -26,9 +32,9 @@ export default async function StoreRoutePage({
   searchParams,
 }: {
   params: Promise<{ segments: string[] }>;
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; category?: string }>;
 }) {
-  const [{ segments }, { q }] = await Promise.all([params, searchParams]);
+  const [{ segments }, { q, category }] = await Promise.all([params, searchParams]);
   const route = segments.join("/");
   const categoryRoutes = ["catalogue", "catalogue/tout", "catalogue/destockage"];
   const isCategory =
@@ -36,10 +42,15 @@ export default async function StoreRoutePage({
     (route.startsWith("catalogue/") &&
       (segments[1] === "quincaillerie" ||
         CATEGORIES.some((category) => category.slug === segments[1])));
-  const isProduct =
+  const productRoute =
     segments.length === 2 &&
     segments[0] === "produit" &&
-    PRODUCTS.some((product) => product.id === Number(segments[1]));
+    /^\d+$/.test(segments[1]);
+  const needsProducts = isCategory ||
+    productRoute ||
+    ["recherche", "recherche-guide", "favoris"].includes(route);
+  const products = needsProducts ? await getPublicProducts() : [];
+  const isProduct = productRoute && products.some((product) => product.id === Number(segments[1]));
   const legacyPage = segments[0] === "page" ? segments[1] : "";
   const legacyPages = [
     "conseils",
@@ -57,10 +68,12 @@ export default async function StoreRoutePage({
   const isStatic =
     STATIC_ROUTES.includes(route) ||
     Boolean(legacyPage && legacyPages.includes(legacyPage));
+  const pageSlug = SITE_PAGE_ROUTE_ALIASES[route] ?? (isEditableSitePageSlug(route) ? route : null);
+  const cmsPage = pageSlug ? await getPublishedSitePage(pageSlug) : null;
 
   if (!isCategory && !isProduct && !isStatic) {
     notFound();
   }
 
-  return <StorePages route={route} query={q ?? ""} />;
+  return <StorePages cmsPage={cmsPage} route={route} query={q ?? ""} guideCategory={category} products={products} />;
 }
