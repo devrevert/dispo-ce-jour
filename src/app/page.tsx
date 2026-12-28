@@ -240,16 +240,17 @@ export default function HomePage() {
 
       <section className="xfint" id="services" aria-label="Filtre intelligent">
         <div className="xfband">
-          <h2>Besoin d’un accompagnement sur-mesure ? Utilisez notre filtre intelligent.</h2>
+          <h2>Affinez votre recherche en quelques étapes</h2>
           <p className="xfdesc">
-            Contrairement à une navigation classique par catalogue, ce filtre intelligent analyse précisément la nature de votre projet, vos contraintes techniques et vos délais. En répondant à quelques questions simples, il isole l’unique produit ou équipement qui correspond exactement à votre besoin du moment, sans perte de temps.
+            Répondez à quelques questions sur votre besoin pour affiner le catalogue et accéder aux produits correspondants.
           </p>
-          <button className="xgo" type="button" onClick={() => router.push("/recherche-guide")}>Commencez !</button>
+          <button className="xgo" type="button" onClick={() => router.push("/recherche-guide")}>Lancer la recherche guidée</button>
         </div>
       </section>
 
       <section id="r-tout" className="vit-sec" aria-label="Sélection de produits">
         <div id="catalogue" className="vit-wrap">
+          <h2 className="product-section-heading">Sélection de produits</h2>
           <div id="promos" className="vit-tabs" role="tablist" aria-label="Sélections de produits">
             {PRODUCT_TABS.map((tab) => (
               <button
@@ -268,7 +269,10 @@ export default function HomePage() {
         <div className="vit-panel" role="tabpanel">
           <div className="vit-wrap">
             {catalogLoading ? <p role="status">Chargement des produits…</p> : catalogError ? (
-              <p className="admin-error" role="alert">{catalogError}</p>
+              <div className="catalog-status" role="status">
+                <p>Les produits ne peuvent pas être chargés pour le moment.</p>
+                <button type="button" onClick={() => window.location.reload()}>Réessayer</button>
+              </div>
             ) : visibleProducts.length ? (
               <div className="vit-grid">
                 {visibleProducts.map((product) => {
@@ -310,11 +314,11 @@ export default function HomePage() {
       <main>
         <section className="dj-about" id="apropos">
           <h2 className="big">Dispo ce Jour :</h2>
-          <p className="lead">On vend de l&apos;électricité et de la quincaillerie-serrurerie.<br />Nous appartenons à Revert.</p>
+          <p className="lead">Fournitures techniques pour l’électricité, la serrurerie, la visserie et les consommables.<br />Nous appartenons à Revert.</p>
           {showAbout && (
             <div className="more">
-              <p>Dispo ce Jour s&apos;adresse à celles et ceux qui n&apos;ont pas le temps de chercher : du matériel électrique, de la quincaillerie et de la serrurerie, avec le stock affiché pour chaque produit.</p>
-              <p>Le catalogue est organisé pour trouver le bon article en quelques secondes, de la prise au cylindre en passant par le coffret de chantier.</p>
+              <p>Dispo ce Jour s&apos;adresse à celles et ceux qui n&apos;ont pas le temps de chercher : du matériel électrique, de serrurerie, de visserie et des consommables, avec le stock affiché pour chaque produit.</p>
+              <p>Le catalogue est organisé pour trouver le bon article, de la prise au cylindre en passant par le coffret de chantier.</p>
               <p>Dispo ce Jour appartient au groupe Revert.</p>
             </div>
           )}

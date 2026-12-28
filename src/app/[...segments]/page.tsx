@@ -1,5 +1,5 @@
 import { notFound, redirect } from "next/navigation";
-import { CATEGORIES } from "@/lib/catalog";
+import { CATEGORIES, type StoreProduct } from "@/lib/catalog";
 import { StorePages } from "@/components/pages/StorePages";
 import { getPublicProducts } from "@/lib/store-catalog";
 import { getPublishedSitePage } from "@/lib/site-content";
@@ -69,8 +69,17 @@ export default async function StoreRoutePage({
   const needsProducts = isCategory ||
     productRoute ||
     ["recherche", "recherche-guide", "favoris"].includes(route);
-  const products = needsProducts ? await getPublicProducts() : [];
+  let products: StoreProduct[] = [];
+  let catalogUnavailable = false;
+  if (needsProducts) {
+    try {
+      products = await getPublicProducts();
+    } catch {
+      catalogUnavailable = true;
+    }
+  }
   const isProduct = productRoute && products.some((product) => product.id === Number(segments[1]));
+  const unavailableProductRoute = productRoute && catalogUnavailable;
   const legacyPage = segments[0] === "page" ? segments[1] : "";
   const legacyPages = [
     "conseils",
@@ -91,9 +100,18 @@ export default async function StoreRoutePage({
   const pageSlug = SITE_PAGE_ROUTE_ALIASES[route] ?? (isEditableSitePageSlug(route) ? route : null);
   const cmsPage = pageSlug ? await getPublishedSitePage(pageSlug) : null;
 
-  if (!isCategory && !isProduct && !isStatic) {
+  if (!isCategory && !isProduct && !unavailableProductRoute && !isStatic) {
     notFound();
   }
 
-  return <StorePages cmsPage={cmsPage} route={route} query={q ?? ""} guideCategory={category} products={products} />;
+  return (
+    <StorePages
+      catalogUnavailable={catalogUnavailable}
+      cmsPage={cmsPage}
+      route={route}
+      query={q ?? ""}
+      guideCategory={category}
+      products={products}
+    />
+  );
 }

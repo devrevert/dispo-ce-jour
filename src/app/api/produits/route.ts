@@ -9,7 +9,9 @@ export async function GET() {
       headers: { "Cache-Control": "no-store" },
     });
   } catch (error) {
-    console.error("Impossible de charger le catalogue public.", error);
+    if (process.env.NODE_ENV === "production") {
+      console.error("Impossible de charger le catalogue public.", error);
+    }
     return NextResponse.json({ error: "Le catalogue est indisponible." }, { status: 503 });
   }
 }

@@ -1,10 +1,15 @@
 import Image from "next/image";
-import Link from "next/link";
-import { STORE_CATEGORIES } from "@/lib/category-navigation";
+import { useState } from "react";
+import { CATEGORY_NAVIGATION_GROUPS_V2, STORE_CATEGORIES } from "@/lib/category-navigation";
+import { CategoryExplorerDialog } from "@/components/layout/CategoryExplorerDialog";
 import styles from "./HomeCategoryHero.module.css";
 
 export function HomeCategoryHero() {
   const [electricity, locksmithing, fixings] = STORE_CATEGORIES;
+  const [selectedCategory, setSelectedCategory] = useState<(typeof STORE_CATEGORIES)[number] | null>(null);
+  const selectedTiles = selectedCategory
+    ? CATEGORY_NAVIGATION_GROUPS_V2.find((group) => group.title === selectedCategory.label)?.tiles ?? []
+    : [];
 
   return (
     <section className={styles.hero} id="hero" aria-labelledby="categories-heading">
@@ -15,7 +20,13 @@ export function HomeCategoryHero() {
 
       <div className={styles.primaryGrid}>
         {[electricity, locksmithing].map((category) => (
-          <Link className={styles.primaryCard} href={category.href} key={category.slug}>
+          <button
+            aria-haspopup="dialog"
+            className={styles.primaryCard}
+            key={category.slug}
+            onClick={() => setSelectedCategory(category)}
+            type="button"
+          >
             <Image
               src={category.image}
               alt=""
@@ -31,11 +42,11 @@ export function HomeCategoryHero() {
               <span className={styles.description}>{category.description}</span>
               <span className={styles.cta}>Explorer le catalogue <span aria-hidden="true">→</span></span>
             </span>
-          </Link>
+          </button>
         ))}
       </div>
 
-      <Link className={styles.secondaryCard} href={fixings.href}>
+      <button aria-haspopup="dialog" className={styles.secondaryCard} onClick={() => setSelectedCategory(fixings)} type="button">
         <Image
           src={fixings.image}
           alt=""
@@ -51,7 +62,16 @@ export function HomeCategoryHero() {
           <span className={styles.secondaryDescription}>{fixings.description}</span>
         </span>
         <span className={styles.secondaryCta}>Explorer <span aria-hidden="true">→</span></span>
-      </Link>
+      </button>
+
+      {selectedCategory && (
+        <CategoryExplorerDialog
+          title={selectedCategory.label}
+          categoryHref={selectedCategory.href}
+          tiles={selectedTiles}
+          onClose={() => setSelectedCategory(null)}
+        />
+      )}
     </section>
   );
 }

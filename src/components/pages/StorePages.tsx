@@ -24,6 +24,7 @@ interface StorePagesProps {
   query: string;
   guideCategory?: string;
   products: StoreProduct[];
+  catalogUnavailable?: boolean;
   cmsPage?: PublishedSitePage | null;
 }
 
@@ -188,7 +189,7 @@ function ProductCard({
   );
 }
 
-export function StorePages({ route: rawRoute, query, guideCategory, products, cmsPage }: StorePagesProps) {
+export function StorePages({ route: rawRoute, query, guideCategory, products, catalogUnavailable = false, cmsPage }: StorePagesProps) {
   const router = useRouter();
   const route = PAGE_ALIASES[rawRoute] ?? rawRoute;
   const initialGuideCategory = CATEGORIES.find(
@@ -822,6 +823,11 @@ export function StorePages({ route: rawRoute, query, guideCategory, products, cm
         </div>
       </nav>
       {!isTunnelRoute && <CategoryNavigation />}
+      {catalogUnavailable && (
+        <p className="catalog-status" role="status">
+          Le catalogue de produits est momentanément indisponible. Réessayez après le rétablissement du service.
+        </p>
+      )}
       {content}
       <Footer />
     </>
