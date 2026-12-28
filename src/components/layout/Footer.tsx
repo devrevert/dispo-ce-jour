@@ -5,14 +5,6 @@ export function Footer() {
   return (
     <footer className="site-footer">
       <div className="sf-in">
-        <Image
-          className="sf-logo"
-          src="/images/dispocejour-logo-sans-contour.png"
-          alt=""
-          aria-hidden="true"
-          width={761}
-          height={761}
-        />
         <div className="sf-cols">
           <div>
             <h3>Catalogue</h3>
@@ -25,9 +17,11 @@ export function Footer() {
             </ul>
           </div>
           <div>
-            <h3>Aide</h3>
+            <h3>Guides et services</h3>
             <ul>
               <li><Link href="/contact">Nous contacter</Link></li>
+              <li><Link href="/recherche-guide">Recherche intelligente</Link></li>
+              <li><Link href="/configurateur-cylindre">Configurateur de cylindre</Link></li>
               <li><Link href="/suivi-commande">Suivi de commande</Link></li>
               <li><Link href="/livraison-retrait">Livraison et retrait</Link></li>
               <li><Link href="/retours-garanties">Retours et garanties</Link></li>
@@ -47,11 +41,11 @@ export function Footer() {
       </div>
       <Image
         className="sf-watermark"
-        src="/images/dispocejour-wordmark.png"
+        src="/images/dispocejour-logo-monochrome.png"
         alt=""
         aria-hidden="true"
-        width={1299}
-        height={1299}
+        width={761}
+        height={761}
       />
     </footer>
   );

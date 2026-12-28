@@ -53,7 +53,7 @@
 .primaryCard {
   min-height: clamp(300px, 34vw, 430px);
   align-items: flex-end;
-  border-radius: 20px;
+  border-radius: 0;
 }
 
 .image,
@@ -106,7 +106,7 @@
   width: fit-content;
   margin-top: 8px;
   padding: 11px 16px;
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--dj-yellow);
   color: var(--dj-ink);
   font-size: 15px;
@@ -120,7 +120,7 @@
   margin-top: 16px;
   padding: 24px clamp(22px, 4vw, 48px);
   border: 1px solid #252b33;
-  border-radius: 20px;
+  border-radius: 0;
   background: #0d1117;
   color: var(--dj-surface);
 }
@@ -164,7 +164,7 @@
   gap: 12px;
   margin-left: auto;
   padding: 13px 20px;
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--dj-yellow);
   color: var(--dj-ink);
   font-weight: 800;
@@ -201,7 +201,7 @@
 
   .primaryCard {
     min-height: clamp(210px, 58vw, 300px);
-    border-radius: 16px;
+    border-radius: 0;
   }
 
   .cardContent {

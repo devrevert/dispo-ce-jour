@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import { CATEGORY_NAVIGATION_GROUPS_V2, STORE_CATEGORIES } from "@/lib/category-navigation";
+import { CATEGORY_SUBCATEGORIES } from "@/lib/catalog";
 import { CategoryExplorerDialog } from "@/components/layout/CategoryExplorerDialog";
 import styles from "./HomeCategoryHero.module.css";
 
@@ -8,7 +9,17 @@ export function HomeCategoryHero() {
   const [electricity, locksmithing, fixings] = STORE_CATEGORIES;
   const [selectedCategory, setSelectedCategory] = useState<(typeof STORE_CATEGORIES)[number] | null>(null);
   const selectedTiles = selectedCategory
-    ? CATEGORY_NAVIGATION_GROUPS_V2.find((group) => group.title === selectedCategory.label)?.tiles ?? []
+    ? (CATEGORY_NAVIGATION_GROUPS_V2.find((group) => group.title === selectedCategory.label)?.tiles ?? []).map((tile) => {
+        const familySlug = tile.href.split("/").pop() ?? "";
+        const subcategories = CATEGORY_SUBCATEGORIES[familySlug] ?? [];
+        return {
+          ...tile,
+          children: subcategories.map((subcategory) => ({
+            label: subcategory.name,
+            href: `${tile.href}/${subcategory.slug}`,
+          })),
+        };
+      })
     : [];
 
   return (

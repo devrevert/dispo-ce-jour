@@ -63,6 +63,12 @@ Prérequis : Node.js, npm et PostgreSQL local (Docker Compose est fourni).
 5. Démarrer l’application : `npm run dev`.
 6. Ouvrir `http://localhost:3000`, puis `/admin/connexion` pour l’administration.
 
+### Accès temporaire depuis le réseau local
+
+Dans un terminal PowerShell **non administrateur**, lancer `npm run dev:lan -- on`. Windows demande une autorisation administrateur uniquement pour créer une règle pare-feu temporaire. Le serveur Next.js reste lancé avec les droits de l’utilisateur et écoute sur l’adresse IPv4 privée affichée par la commande. Les appareils du même sous-réseau privé peuvent alors ouvrir `http://ADRESSE-LAN:3000`. Si Windows ne peut pas ouvrir l’UAC, lancer la commande `firewall-on` affichée dans une fenêtre PowerShell administrateur, puis relancer `on` dans le terminal normal.
+
+Pour fermer l’accès et arrêter le serveur, lancer `npm run dev:lan -- off`. Vérifier l’état avec `npm run dev:lan -- status`. Si l’UAC ne s’ouvre pas pour retirer la règle, exécuter `npm run dev:lan -- firewall-off` dans une fenêtre PowerShell administrateur. La règle entrante est limitée au profil Windows **Privé**, à l’adresse LAN du PC et au sous-réseau local ; ne pas passer le réseau Windows en profil privé sur un Wi-Fi public.
+
 Les données de la base résident dans un volume Docker persistant. Ne pas supprimer ce volume sans sauvegarde.
 </details>
 

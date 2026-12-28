@@ -32,9 +32,9 @@ export default async function StoreRoutePage({
   searchParams,
 }: {
   params: Promise<{ segments: string[] }>;
-  searchParams: Promise<{ q?: string; category?: string }>;
+  searchParams: Promise<{ q?: string; category?: string; subcategory?: string }>;
 }) {
-  const [{ segments }, { q, category }] = await Promise.all([params, searchParams]);
+  const [{ segments }, { q, category, subcategory }] = await Promise.all([params, searchParams]);
   const route = segments.join("/");
   const legacyConsumableAliases: Record<string, string> = {
     "adhesifs-et-isolants": "adhesifs-isolants",
@@ -111,6 +111,7 @@ export default async function StoreRoutePage({
       route={route}
       query={q ?? ""}
       guideCategory={category}
+      guideSubcategory={subcategory}
       products={products}
     />
   );

@@ -23,6 +23,7 @@ interface StorePagesProps {
   route: string;
   query: string;
   guideCategory?: string;
+  guideSubcategory?: string;
   products: StoreProduct[];
   catalogUnavailable?: boolean;
   cmsPage?: PublishedSitePage | null;
@@ -48,23 +49,23 @@ const CATEGORY_FILTERS: Record<string, string[]> = {
 };
 const CATEGORY_BANNERS: Record<string, [string, string]> = {
   catalogue: ["Trouvez ce qu’il vous faut, dès aujourd’hui", "Parcourez notre sélection de produits."],
-  electricite: ["Trouvez l’équipement électrique qu’il vous faut", "Recherche guidée, étape par étape."],
-  quincaillerie: ["Trouvez la quincaillerie et la serrurerie qu’il vous faut", "Recherche guidée, étape par étape."],
-  eclairage: ["Trouvez la lumière qu’il vous faut !", "Recherche guidée, étape par étape pour illuminer chaque espace."],
-  cylindres: ["Trouvez et configurez votre cylindre idéal", "Recherche guidée, étape par étape pour sécuriser vos accès sans erreur."],
-  appareillage: ["Trouvez et composez votre installation électrique", "Recherche guidée, étape par étape."],
-  mesure: ["Trouvez le bon appareil de mesure", "Recherche guidée, étape par étape."],
-  cables: ["Trouvez le câble ou la rallonge qu’il vous faut", "Recherche guidée, étape par étape."],
-  conduits: ["Trouvez le bon cheminement pour vos câbles", "Recherche guidée, étape par étape."],
-  consommable: ["Trouvez vos consommables en quelques clics", "Recherche guidée, étape par étape."],
+  electricite: ["Trouvez l’équipement électrique qu’il vous faut", "Recherche intelligente, étape par étape."],
+  quincaillerie: ["Trouvez la quincaillerie et la serrurerie qu’il vous faut", "Recherche intelligente, étape par étape."],
+  eclairage: ["Trouvez la lumière qu’il vous faut !", "Recherche intelligente, étape par étape pour illuminer chaque espace."],
+  cylindres: ["Trouvez et configurez votre cylindre idéal", "Recherche intelligente, étape par étape pour sécuriser vos accès sans erreur."],
+  appareillage: ["Trouvez et composez votre installation électrique", "Recherche intelligente, étape par étape."],
+  mesure: ["Trouvez le bon appareil de mesure", "Recherche intelligente, étape par étape."],
+  cables: ["Trouvez le câble ou la rallonge qu’il vous faut", "Recherche intelligente, étape par étape."],
+  conduits: ["Trouvez le bon cheminement pour vos câbles", "Recherche intelligente, étape par étape."],
+  consommable: ["Trouvez vos consommables en quelques clics", "Recherche intelligente, étape par étape."],
   "visserie-consommables": ["Visserie & Consommables", "Visserie et fixations, adhésifs isolants, piles et batteries, protection EPI, raccordement, rubans et attaches."],
-  "portes-fenetres": ["Équipez vos portes et fenêtres", "Recherche guidée, étape par étape."],
-  serrures: ["Trouvez la serrure qui vous protège", "Recherche guidée, étape par étape."],
-  "controle-acces": ["Trouvez votre contrôle d’accès", "Recherche guidée, étape par étape."],
-  portails: ["Trouvez l’équipement de votre portail", "Recherche guidée, étape par étape."],
-  coffres: ["Trouvez le coffre qu’il vous faut", "Recherche guidée, étape par étape."],
-  "boites-lettres": ["Trouvez votre boîte aux lettres", "Recherche guidée, étape par étape."],
-  agencement: ["Trouvez la pièce pour votre agencement", "Recherche guidée, étape par étape."],
+  "portes-fenetres": ["Équipez vos portes et fenêtres", "Recherche intelligente, étape par étape."],
+  serrures: ["Trouvez la serrure qui vous protège", "Recherche intelligente, étape par étape."],
+  "controle-acces": ["Trouvez votre contrôle d’accès", "Recherche intelligente, étape par étape."],
+  portails: ["Trouvez l’équipement de votre portail", "Recherche intelligente, étape par étape."],
+  coffres: ["Trouvez le coffre qu’il vous faut", "Recherche intelligente, étape par étape."],
+  "boites-lettres": ["Trouvez votre boîte aux lettres", "Recherche intelligente, étape par étape."],
+  agencement: ["Trouvez la pièce pour votre agencement", "Recherche intelligente, étape par étape."],
 };
 
 const PAGE_ALIASES: Record<string, string> = {
@@ -152,12 +153,13 @@ function ProductCard({
           <span
             className="vc-product-photo"
             role="img"
-            aria-label={product.imageAlt ?? product.name}
+            aria-label={product.imageAlt ?? (product.imageUrl ? product.name : "Illustration de catégorie ; photo produit non fournie")}
             style={{ backgroundImage: `url("${imageUrl}")` }}
           />
         )}
         {product.tag && <span className={`vc-tag ${product.tag === "Populaire" ? "popular" : "new"}`}>{product.tag}</span>}
         {product.badge && <span className="vc-b">{product.badge}</span>}
+        {product.availability === "in_stock" && <span className="vc-b in-stock">En stock</span>}
         {product.availability === "on_order" && <span className="vc-b">Sur commande</span>}
         {discount > 0 && <span className="vc-off">-{discount}%</span>}
         <button
@@ -171,6 +173,7 @@ function ProductCard({
         </button>
       </div>
       <h3 className="vc-n">{product.name}</h3>
+      {product.reference && <p className="vc-reference">Réf. {product.reference}</p>}
       <div className="vc-from">Prix TTC</div>
       <div className={`vc-p ${product.price === undefined ? "tbd" : ""}`}>
         {formatPrice(product.price)}
@@ -189,21 +192,25 @@ function ProductCard({
   );
 }
 
-export function StorePages({ route: rawRoute, query, guideCategory, products, catalogUnavailable = false, cmsPage }: StorePagesProps) {
+export function StorePages({ route: rawRoute, query, guideCategory, guideSubcategory, products, catalogUnavailable = false, cmsPage }: StorePagesProps) {
   const router = useRouter();
   const route = PAGE_ALIASES[rawRoute] ?? rawRoute;
   const initialGuideCategory = CATEGORIES.find(
     (category) => category.slug === guideCategory && category.children.length === 0,
   )?.slug;
+  const initialGuideSubcategory = initialGuideCategory && CATEGORY_SUBCATEGORIES[initialGuideCategory]?.some((item) => item.slug === guideSubcategory)
+    ? guideSubcategory
+    : undefined;
   const [cart, setCart] = useState<CartLine[]>([]);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [storageMessage, setStorageMessage] = useState("");
   const [pageMessage, setPageMessage] = useState("");
   const [quantity, setQuantity] = useState(1);
-  const [activeFilters, setActiveFilters] = useState<Record<string, string>>({});
+  const [activeFilters, setActiveFilters] = useState<Record<string, string[]>>({});
   const [catalogPage, setCatalogPage] = useState(0);
   const [menuClosed, setMenuClosed] = useState(true);
   const [liveSearchQuery, setLiveSearchQuery] = useState(query);
+  const [checkoutSimulationComplete, setCheckoutSimulationComplete] = useState(false);
 
   useEffect(() => {
     try {
@@ -230,7 +237,7 @@ export function StorePages({ route: rawRoute, query, guideCategory, products, ca
       return;
     }
     const frame = window.requestAnimationFrame(() => {
-      document.getElementById("xres")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      document.querySelector<HTMLElement>(".xban")?.scrollIntoView({ behavior: "smooth", block: "start" });
     });
     return () => window.cancelAnimationFrame(frame);
   }, [route]);
@@ -308,7 +315,13 @@ export function StorePages({ route: rawRoute, query, guideCategory, products, ca
     : displayedProducts;
 
   const updateFilter = (name: string, value: string) => {
-    setActiveFilters((current) => ({ ...current, [name]: value }));
+    setActiveFilters((current) => {
+      const selected = current[name] ?? [];
+      const next = selected.includes(value)
+        ? selected.filter((item) => item !== value)
+        : [...selected, value];
+      return { ...current, [name]: next };
+    });
     setCatalogPage(0);
   };
 
@@ -343,8 +356,8 @@ export function StorePages({ route: rawRoute, query, guideCategory, products, ca
     const familySubcategories = CATEGORY_SUBCATEGORIES[slug] ?? [];
     const parentCategory = CATEGORIES.find((item) => item.children.some((child) => child === slug));
     const bannerKey = slug === "quincaillerie-serrurerie" ? "quincaillerie" : slug || "catalogue";
-    const banner = CATEGORY_BANNERS[bannerKey] ?? [`Trouvez votre bonheur : ${title}`, "Recherche guidée, étape par étape."];
-    const bannerImage = getCategoryBannerImage(slug);
+    const banner = CATEGORY_BANNERS[bannerKey] ?? [`Trouvez votre bonheur : ${title}`, "Recherche intelligente, étape par étape."];
+    const bannerImage = getCategoryBannerImage(slug) ?? getCategoryImage(slug);
     const productsForFilters = activeSearchQuery
       ? displayedProducts.filter((product) => matchesCatalogSearch(product, activeSearchQuery))
       : displayedProducts;
@@ -365,16 +378,18 @@ export function StorePages({ route: rawRoute, query, guideCategory, products, ca
     ];
     const visibleProducts = productsForFilters.filter((product) =>
       optionsByFilter.every(({ label }) => {
-        const selected = activeFilters[label];
-        return !selected || product.attributes?.[label] === selected;
+        const selected = activeFilters[label] ?? [];
+        return selected.length === 0 || selected.includes(product.attributes?.[label] ?? "");
       }) &&
-      (!activeFilters.Prix || (
+      ((activeFilters.Prix ?? []).length === 0 || (
         product.price !== undefined &&
-        (activeFilters.Prix === "under-20"
-          ? product.price < 20
-          : activeFilters.Prix === "over-50"
-            ? product.price > 50
-            : product.price >= 20 && product.price <= 50)
+        (activeFilters.Prix ?? []).some((range) =>
+          range === "under-20"
+            ? product.price! < 20
+            : range === "over-50"
+              ? product.price! > 50
+              : product.price! >= 20 && product.price! <= 50,
+        )
       )),
     );
 
@@ -402,7 +417,7 @@ export function StorePages({ route: rawRoute, query, guideCategory, products, ca
             </div>
             <section
               className="xban"
-              aria-label="Recherche guidée"
+              aria-label="Recherche intelligente"
               style={bannerImage ? {
                 backgroundImage: `linear-gradient(90deg, #FFC800 0%, #FFC800 48%, rgba(255, 200, 0, .72) 100%), url("${bannerImage}")`,
                 backgroundPosition: "center",
@@ -420,12 +435,12 @@ export function StorePages({ route: rawRoute, query, guideCategory, products, ca
                     return;
                   }
                   const target = category && category.children.length === 0
-                    ? `/recherche-guide?category=${encodeURIComponent(slug)}`
+                    ? `/recherche-guide?category=${encodeURIComponent(slug)}${subcategorySlug ? `&subcategory=${encodeURIComponent(subcategorySlug)}` : ""}`
                     : "/recherche-guide";
                   router.push(target);
                 }}
               >
-                Commencer
+                Trouver mon produit
               </button>
             </section>
           </>
@@ -474,51 +489,33 @@ export function StorePages({ route: rawRoute, query, guideCategory, products, ca
         <section className="xtop" id="xfilters" aria-label="Filtres du catalogue">
             <div className="xfl" role="group" aria-label="Filtres">
               {optionsByFilter.map(({ label, options }) => (
-                <details className={`xchip${activeFilters[label] ? " on" : ""}`} key={label}>
-                  <summary>{label}</summary>
+                <details className={`xchip${(activeFilters[label] ?? []).length ? " on" : ""}`} key={label}>
+                  <summary>{label}{(activeFilters[label] ?? []).length ? ` · ${(activeFilters[label] ?? []).length}` : ""}</summary>
                   <div>
-                    <label>
-                      <input
-                        type="radio"
-                        name={`filter-${slug}-${label}`}
-                        checked={!activeFilters[label]}
-                        onChange={() => updateFilter(label, "")}
-                      />
-                      Tous
-                    </label>
                     {options.map((option) => (
                       <label key={option}>
                         <input
-                          type="radio"
+                          type="checkbox"
                           name={`filter-${slug}-${label}`}
-                          checked={activeFilters[label] === option}
+                          checked={(activeFilters[label] ?? []).includes(option)}
                           onChange={() => updateFilter(label, option)}
                         />
-                        {option}
+                        {option} <small>({productsForFilters.filter((product) => product.attributes?.[label] === option).length})</small>
                       </label>
                     ))}
                   </div>
                 </details>
               ))}
               {productsForFilters.length > 0 && (
-                <details className={`xchip${activeFilters.Prix ? " on" : ""}`}>
-                  <summary>Prix</summary>
+                <details className={`xchip${(activeFilters.Prix ?? []).length ? " on" : ""}`}>
+                  <summary>Prix{(activeFilters.Prix ?? []).length ? ` · ${(activeFilters.Prix ?? []).length}` : ""}</summary>
                   <div>
-                    <label>
-                      <input
-                        type="radio"
-                        name={`filter-${slug}-price`}
-                        checked={!activeFilters.Prix}
-                        onChange={() => updateFilter("Prix", "")}
-                      />
-                      Tous
-                    </label>
                     {priceOptions.map((option) => (
                       <label key={option.value}>
                         <input
-                          type="radio"
+                          type="checkbox"
                           name={`filter-${slug}-price`}
-                          checked={activeFilters.Prix === option.value}
+                          checked={(activeFilters.Prix ?? []).includes(option.value)}
                           value={option.value}
                           onChange={() => updateFilter("Prix", option.value)}
                         />
@@ -528,10 +525,20 @@ export function StorePages({ route: rawRoute, query, guideCategory, products, ca
                   </div>
                 </details>
               )}
-              {Object.values(activeFilters).some(Boolean) && (
+              {Object.values(activeFilters).some((values) => values.length > 0) && (
                 <button className="xbtn alt" type="button" onClick={() => { setActiveFilters({}); setCatalogPage(0); }}>Effacer les filtres</button>
               )}
             </div>
+            {Object.entries(activeFilters).some(([, values]) => values.length > 0) && (
+              <div className="xactive-filters" aria-label="Filtres appliqués">
+                <span>Filtres appliqués :</span>
+                {Object.entries(activeFilters).flatMap(([label, values]) => values.map((value) => (
+                  <button className="xactive-filter" type="button" key={`${label}-${value}`} onClick={() => updateFilter(label, value)}>
+                    {label === "Prix" ? priceOptions.find((option) => option.value === value)?.label : value} <span aria-hidden="true">×</span>
+                  </button>
+                )))}
+              </div>
+            )}
           </section>
         <div className="xres" id="xres">
           <p className="xcount">{visibleProducts.length} produit{visibleProducts.length === 1 ? "" : "s"}</p>
@@ -572,7 +579,7 @@ export function StorePages({ route: rawRoute, query, guideCategory, products, ca
               <span
                 className="vc-product-photo"
                 role="img"
-                aria-label={product.imageAlt ?? product.name}
+                aria-label={product.imageAlt ?? (product.imageUrl ? product.name : "Illustration de catégorie ; photo produit non fournie")}
                 style={{ backgroundImage: `url("${imageUrl}")` }}
               />
             )}
@@ -589,6 +596,7 @@ export function StorePages({ route: rawRoute, query, guideCategory, products, ca
             )}
             <p>{product.description}</p>
             {product.reference && <p>Référence : {product.reference}</p>}
+            {product.availability === "in_stock" && <p className="product-availability in-stock">En stock selon les données du catalogue.</p>}
             {product.availability === "on_order" && <p>Article disponible sur réapprovisionnement.</p>}
             <div className="vc-p">{formatPrice(product.price)}{product.oldPrice !== undefined && <s>{formatPrice(product.oldPrice)}</s>}</div>
             {product.attributes && Object.keys(product.attributes).length > 0 && (
@@ -686,20 +694,31 @@ export function StorePages({ route: rawRoute, query, guideCategory, products, ca
     content = (
       <div className="xpg">
         <h1>Finaliser la commande</h1>
-        <p className="xwarn">Les commandes et paiements en ligne ne sont pas activés. Votre panier est conservé uniquement dans ce navigateur et n’est pas transmis au serveur.</p>
+        <p className="xwarn">Prototype de commande : les informations saisies restent dans cette page. Aucun achat, paiement ou envoi au serveur ne sera effectué.</p>
         {cart.length === 0 ? (
           <><p>Votre panier est vide.</p><Link className="xbtn" href="/catalogue">Découvrir le catalogue</Link></>
         ) : (
           <>
-            <ul>
-              {cart.map((line) => (
-                <li key={line.id}>{line.quantity} × {line.name} — {formatPrice(line.price)}</li>
-              ))}
-            </ul>
-            <p><strong>Total des prix connus : {formatPrice(knownTotal)}</strong></p>
-            <div className="xf">
-              <Link className="xbtn alt" href="/panier">Retour au panier</Link>
-              <Link className="xbtn" href="/contact">Contacter REVERT</Link>
+            {checkoutSimulationComplete && <p className="checkout-result" role="status">Simulation terminée. Aucune commande n’a été enregistrée et aucun paiement n’a été effectué.</p>}
+            <div className="checkout-layout">
+              <form className="checkout-form" onSubmit={(event) => { event.preventDefault(); setCheckoutSimulationComplete(true); }}>
+                <h2>Coordonnées de livraison</h2>
+                <label>Nom complet<input name="name" autoComplete="name" required /></label>
+                <label>Adresse e-mail<input name="email" type="email" autoComplete="email" required /></label>
+                <label>Adresse<input name="address" autoComplete="street-address" required /></label>
+                <div className="checkout-form-row">
+                  <label>Code postal<input name="postalCode" inputMode="numeric" autoComplete="postal-code" required /></label>
+                  <label>Ville<input name="city" autoComplete="address-level2" required /></label>
+                </div>
+                <button className="xbtn" type="submit">Simuler la validation</button>
+              </form>
+              <aside className="checkout-summary" aria-label="Récapitulatif du panier">
+                <h2>Récapitulatif</h2>
+                {cart.map((line) => <p key={line.id}>{line.quantity} × {line.name}<br /><strong>{formatPrice(line.price)}</strong></p>)}
+                <p className="checkout-total"><strong>Prix connus : {formatPrice(knownTotal)}</strong></p>
+                <p>Les frais de livraison et les prix à confirmer ne sont pas calculés dans ce prototype.</p>
+                <Link className="xbtn alt" href="/panier">Modifier le panier</Link>
+              </aside>
             </div>
           </>
         )}
@@ -725,8 +744,9 @@ export function StorePages({ route: rawRoute, query, guideCategory, products, ca
     content = (
       <GuidedFinder
         initialCategorySlug={initialGuideCategory}
+        initialSubcategorySlug={initialGuideSubcategory}
         products={products}
-        onClose={() => router.push(initialGuideCategory ? `/catalogue/${initialGuideCategory}` : "/")}
+        onClose={() => router.push(initialGuideCategory ? getCatalogCategoryPath(initialGuideCategory, initialGuideSubcategory) : "/")}
       />
     );
   } else if (normalizedRoute === "compte") {

@@ -97,6 +97,9 @@ export function Header({ searchQuery, onSearch, onSearchChange }: HeaderProps) {
         />
         <button type="submit">Chercher</button>
       </form>
+      <Link className="header-guide-link" href="/recherche-guide">
+        <span aria-hidden="true">✦</span> Recherche intelligente
+      </Link>
       <div className="icons" aria-label="Mon espace">
         <Link href="/favoris" aria-label="Favoris"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z"/></svg></Link>
         <Link href="/panier" aria-label="Panier" data-n={cartCount || undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></Link>
