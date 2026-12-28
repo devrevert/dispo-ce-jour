@@ -7,7 +7,7 @@ export function Footer() {
       <div className="sf-in">
         <Image
           className="sf-logo"
-          src="/images/dispocejour-logo-monochrome.png"
+          src="/images/dispocejour-logo-sans-contour.png"
           alt=""
           aria-hidden="true"
           width={761}
@@ -17,8 +17,9 @@ export function Footer() {
           <div>
             <h3>Catalogue</h3>
             <ul>
-              <li><Link href="/catalogue/electricite">Électricité</Link></li>
-              <li><Link href="/catalogue/quincaillerie-serrurerie">Quincaillerie - Serrurerie</Link></li>
+              <li><Link href="/catalogue/electricite" scroll={false}>Électricité</Link></li>
+              <li><Link href="/catalogue/quincaillerie-serrurerie" scroll={false}>Serrurerie</Link></li>
+              <li><Link href="/catalogue/visserie-consommables" scroll={false}>Visserie &amp; Consommables</Link></li>
               <li><Link href="/promotions">Promotions</Link></li>
               <li><Link href="/catalogue/destockage">Déstockage</Link></li>
             </ul>
@@ -42,10 +43,16 @@ export function Footer() {
             </ul>
           </div>
         </div>
-        <p className="sf-bottom">
-          © {new Date().getFullYear()} DispoceJour.fr · Quincaillerie · Serrurerie · Électricité · Un site du groupe Revert
-        </p>
+        <p className="sf-bottom">© {new Date().getFullYear()} DispoceJour.fr · Électricité · Serrurerie · Visserie &amp; Consommables · Un site du groupe Revert</p>
       </div>
+      <Image
+        className="sf-watermark"
+        src="/images/dispocejour-wordmark.png"
+        alt=""
+        aria-hidden="true"
+        width={1299}
+        height={1299}
+      />
     </footer>
   );
 }

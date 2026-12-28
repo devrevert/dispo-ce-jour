@@ -1,15 +1,21 @@
-# Administration des commandes — prévue
+<!-- DISPOCEJOUR-README-BANNER -->
+<p align="center">
+  <img src="../../../../../docs/assets/readme-logo-anime.svg" alt="Logo officiel DispoceJour.fr animé" width="160" />
+</p>
 
-Dossier réservé à une future gestion des commandes. Il ne contient pas de page et le site actuel n’enregistre pas de commande.
+# Administration des commandes
 
-## À cadrer
+L’interface active est dans `src/app/admin/commandes/` (et non dans ce dossier de documentation réservé).
 
-États de commande, paiement, préparation, livraison/retrait, annulation, remboursement, historique des actions, notifications, export et accès aux données clients. Ces règles sont à valider avec l’entreprise et ses prestataires.
+## Fonctionnement présent
 
-## Pour les développeurs
+Le personnel autorisé peut consulter les 100 commandes les plus récentes, leurs lignes, le total, l’adresse de livraison et l’état. Seules les transitions `payee` → `en_preparation` → `expediee` → `livree` sont permises et journalisées. L’interface ne permet pas de déclarer un paiement réussi, annuler ou rembourser une transaction.
 
-Créer d’abord les modèles et API protégées côté serveur. Le contenu du panier local n’est pas une preuve d’achat ; recalculer le total à partir de prix serveur et utiliser des transactions idempotentes.
+## Limites
 
-## Pour le propriétaire
+La boutique ne crée pas encore de commande réelle et ne déclenche aucun paiement ; l’écran restera vide jusqu’à l’implémentation du checkout. Annulation, remboursement, notifications et suivi transporteur nécessitent des règles métier et des intégrations supplémentaires.
 
-Il n’est pas possible de consulter, accepter ou expédier des commandes dans le prototype. Le bouton de validation du panier affiche un message d’attente.
+<!-- DISPOCEJOUR-README-FOOTER -->
+<p align="center">
+  <img src="../../../../../public/images/dispocejour-logo-sans-contour.png" alt="Logo officiel DispoceJour.fr" width="88" />
+</p>

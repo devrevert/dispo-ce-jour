@@ -1,0 +1,241 @@
+.hero {
+  width: min(100% - 48px, 1280px);
+  margin: 0 auto;
+  padding: clamp(32px, 5vw, 64px) 0 clamp(40px, 6vw, 76px);
+}
+
+.intro {
+  margin-bottom: 22px;
+}
+
+.eyebrow,
+.cardLabel {
+  display: block;
+  margin: 0 0 8px;
+  color: var(--dj-yellow-dark);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+.intro h1 {
+  margin: 0;
+  color: var(--dj-ink);
+  font-size: clamp(32px, 4vw, 52px);
+  font-weight: 900;
+  letter-spacing: -.035em;
+  line-height: 1.05;
+}
+
+.primaryGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.primaryCard,
+.secondaryCard {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  overflow: hidden;
+  color: var(--dj-surface);
+  text-decoration: none;
+  background: #0d1117;
+}
+
+.primaryCard {
+  min-height: clamp(300px, 34vw, 430px);
+  align-items: flex-end;
+  border-radius: 20px;
+}
+
+.image,
+.secondaryImage {
+  z-index: -2;
+  object-fit: cover;
+  transition: transform 220ms ease;
+}
+
+.scrim,
+.secondaryScrim {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(180deg, #0d11171a 10%, #0d1117e8 100%);
+  transition: background-color 180ms ease;
+}
+
+.cardContent {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  padding: clamp(22px, 3vw, 38px);
+}
+
+.cardLabel {
+  margin: 0;
+  color: #ffd54a;
+}
+
+.cardContent strong,
+.secondaryContent strong {
+  display: block;
+  font-size: clamp(30px, 3.2vw, 44px);
+  line-height: 1.05;
+}
+
+.description,
+.secondaryDescription {
+  max-width: 48ch;
+  color: var(--dj-surface);
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  margin-top: 8px;
+  padding: 11px 16px;
+  border-radius: 999px;
+  background: var(--dj-yellow);
+  color: var(--dj-ink);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.secondaryCard {
+  min-height: clamp(240px, 24vw, 310px);
+  align-items: center;
+  gap: 24px;
+  margin-top: 16px;
+  padding: 24px clamp(22px, 4vw, 48px);
+  border: 1px solid #252b33;
+  border-radius: 20px;
+  background: #0d1117;
+  color: var(--dj-surface);
+}
+
+.secondaryImage {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+  width: 58%;
+  object-fit: contain;
+  object-position: right center;
+  background: var(--dj-studio);
+}
+
+.secondaryScrim {
+  background: linear-gradient(90deg, #0d1117 0%, #0d1117 35%, #0d1117e8 47%, #0d111700 67%);
+}
+
+.secondaryContent {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.secondaryContent .cardLabel {
+  color: #ffd54a;
+}
+
+.secondaryContent strong {
+  color: var(--dj-surface);
+  font-size: clamp(24px, 3vw, 34px);
+}
+
+.secondaryDescription {
+  color: #e2e5e9;
+}
+
+.secondaryCta {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+  padding: 13px 20px;
+  border-radius: 999px;
+  background: var(--dj-yellow);
+  color: var(--dj-ink);
+  font-weight: 800;
+}
+
+.primaryCard:hover .image,
+.primaryCard:focus-visible .image,
+.secondaryCard:hover .secondaryImage,
+.secondaryCard:focus-visible .secondaryImage {
+  transform: scale(1.025);
+}
+
+.primaryCard:hover .cta,
+.secondaryCard:hover .secondaryCta {
+  background: #ffd54a;
+}
+
+.primaryCard:focus-visible,
+.secondaryCard:focus-visible {
+  outline: 3px solid var(--dj-yellow-dark);
+  outline-offset: 4px;
+}
+
+@media (max-width: 760px) {
+  .hero {
+    width: min(100% - 32px, 600px);
+    padding-top: 30px;
+  }
+
+  .primaryGrid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .primaryCard {
+    min-height: clamp(210px, 58vw, 300px);
+    border-radius: 16px;
+  }
+
+  .cardContent {
+    padding: 22px;
+  }
+
+  .secondaryCard {
+    min-height: 330px;
+    align-items: flex-start;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 14px;
+    margin-top: 14px;
+    padding: 20px;
+  }
+
+  .secondaryImage {
+    inset-inline-start: 0;
+    inset-inline-end: 0;
+    width: 100%;
+    object-fit: cover;
+    object-position: center 45%;
+    background: transparent;
+  }
+
+  .secondaryScrim {
+    background: linear-gradient(0deg, #0d1117 0%, #0d1117ed 39%, #0d111740 76%, #0d111700 100%);
+  }
+
+  .secondaryCta {
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image,
+  .secondaryImage,
+  .cta,
+  .secondaryCta {
+    transition: none;
+  }
+}

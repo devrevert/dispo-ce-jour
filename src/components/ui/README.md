@@ -1,3 +1,8 @@
+<!-- DISPOCEJOUR-README-BANNER -->
+<p align="center">
+  <img src="../../../docs/assets/readme-logo-anime.svg" alt="Logo officiel DispoceJour.fr animé" width="160" />
+</p>
+
 # Composants d’interface partagés
 
 Dossier prévu pour des contrôles génériques réutilisables (boutons, champs, boîtes de dialogue, états vides et indicateurs).
@@ -13,3 +18,8 @@ Avant d’y déplacer un contrôle, conserver son accessibilité, ses états foc
 ## Pour le propriétaire
 
 Ce dossier est une organisation technique future et n’ajoute aucune fonction visible à ce jour.
+
+<!-- DISPOCEJOUR-README-FOOTER -->
+<p align="center">
+  <img src="../../../public/images/dispocejour-logo-sans-contour.png" alt="Logo officiel DispoceJour.fr" width="88" />
+</p>

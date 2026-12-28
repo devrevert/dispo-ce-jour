@@ -1,17 +1,23 @@
+<!-- DISPOCEJOUR-README-BANNER -->
+<p align="center">
+  <img src="../../../docs/assets/readme-logo-anime.svg" alt="Logo officiel DispoceJour.fr animé" width="160" />
+</p>
+
 # Composants de pages boutique
 
 ## Composants présents
 
-- `StorePages.tsx` : rendu des catégories, filtres, cartes et détails produit, panier, favoris, compte et pages d’information.
-- `GuidedFinder.tsx` : guide d’accueil par univers, famille, caractéristiques et budget.
-- `CylinderConfigurator.tsx` : parcours de configuration d’un cylindre en neuf étapes.
+- `StorePages.tsx` : rendu client du catalogue, filtres, détails produit, panier local, favoris et pages informatives.
+- `GuidedFinder.tsx` : recherche guidée par univers, famille, caractéristiques et budget, illustrée par les photos de catégories.
+- `CylinderConfigurator.tsx` : parcours de configuration d’un cylindre ; options et suppléments ne constituent pas un devis.
 
-## Pour les développeurs
+## Données et limites
 
-Ces composants sont côté client et partagent les données de `src/lib/catalog.ts`. Le panier et les favoris sont conservés dans `localStorage`; le configurateur transmet des lignes à `StorePages`, qui les ajoute au panier local. Les filtres sont calculés à partir des attributs des produits; les résultats du catalogue sont affichés huit par page.
+Le catalogue public est chargé depuis PostgreSQL côté serveur puis transmis aux composants. Le panier et les favoris restent stockés dans `localStorage` ; le configurateur ajoute des lignes indicatives au panier. Ce panier n’est pas une commande, ne réserve pas de stock et ne doit pas être utilisé pour calculer un paiement.
 
-Ne pas traiter le panier comme un ordre de paiement. La validation du panier est un message de démonstration. Vérifier les validations du configurateur et le statut des suppléments avant toute évolution métier.
+Le parcours d’achat reste désactivé. Les prix, frais, disponibilité et zones fiscales doivent être vérifiés par Revert avant tout encaissement.
 
-## Pour le propriétaire
-
-Ces écrans montrent l’expérience client envisagée. Ils ne garantissent ni le stock, ni le tarif final, ni un délai de livraison. Les références et prix sont des exemples modifiables par un développeur, pas par un utilisateur d’administration.
+<!-- DISPOCEJOUR-README-FOOTER -->
+<p align="center">
+  <img src="../../../public/images/dispocejour-logo-sans-contour.png" alt="Logo officiel DispoceJour.fr" width="88" />
+</p>
