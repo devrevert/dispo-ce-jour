@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { CATEGORIES } from "@/lib/catalog";
 import { StorePages } from "@/components/pages/StorePages";
 import { getPublicProducts } from "@/lib/store-catalog";
@@ -36,6 +36,26 @@ export default async function StoreRoutePage({
 }) {
   const [{ segments }, { q, category }] = await Promise.all([params, searchParams]);
   const route = segments.join("/");
+  const legacyConsumableAliases: Record<string, string> = {
+    "adhesifs-et-isolants": "adhesifs-isolants",
+    "piles-et-batteries": "piles-batteries",
+    "protection-et-epi": "protection-epi",
+    "rubans-et-attaches": "rubans-attaches",
+    "visserie-et-petites-fixations": "visserie-fixations",
+  };
+  const legacyConsumablePrefixes = [
+    "electricite/consommable",
+    "catalogue/consommable",
+    "catalogue/electricite/consommable",
+  ];
+  const legacyConsumablePrefix = legacyConsumablePrefixes.find((prefix) => route === prefix || route.startsWith(`${prefix}/`));
+  if (legacyConsumablePrefix) {
+    const oldSubcategory = route.slice(legacyConsumablePrefix.length).replace(/^\//, "");
+    const target = oldSubcategory
+      ? legacyConsumableAliases[oldSubcategory] ?? oldSubcategory
+      : "consommables";
+    redirect(`/catalogue/visserie-consommables/${target}`);
+  }
   const categoryRoutes = ["catalogue", "catalogue/tout", "catalogue/destockage"];
   const isCategory =
     categoryRoutes.includes(route) ||

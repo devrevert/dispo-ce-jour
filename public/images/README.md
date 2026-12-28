@@ -50,6 +50,23 @@ Les visuels de sous-familles sont répertoriés dans `SUBCATEGORY_IMAGES` dans l
 
 Les anciennes photos `i1.jpg` à `i14.jpg` correspondent aux familles suivantes : éclairage, appareillage et tableaux électriques, mesure et détection, câbles et rallonges, conduits, consommables, équipements de portes et fenêtres, serrures, cylindres, contrôle d’accès, portails, coffres, boîtes aux lettres et agencement.
 
+## Univers Visserie & Consommables (V2)
+
+Les visuels de consommables existants sont conservés à leur emplacement V1 pour les références historiques. Des copies sous l’univers V2 sont utilisées par la nouvelle navigation :
+
+```text
+categories/visserie-consommables/visserie-consommables.webp
+categories/visserie-consommables/famille/visserie-fixations/visserie-fixations.webp
+categories/visserie-consommables/famille/adhesifs-isolants/adhesifs-isolants.webp
+categories/visserie-consommables/famille/piles-batteries/piles-batteries.webp
+categories/visserie-consommables/famille/protection-epi/protection-epi.webp
+categories/visserie-consommables/famille/raccordement/raccordement.webp
+categories/visserie-consommables/famille/rubans-attaches/rubans-attaches.webp
+category-banners/visserie-consommables/visserie-consommables.webp
+```
+
+Ces fichiers reprennent les visuels de catégorie déjà présents en V1 ; aucun visuel produit ou message de disponibilité n’est créé à partir de ces images.
+
 ## Pour les développeurs et le propriétaire
 
 Tous les fichiers de ce dossier sont publics, servis à partir de `/images/` et versionnés avec le code. Pour ajouter une image de catégorie, la placer dans le dossier correspondant, ajouter ou modifier sa clé dans `category-navigation.ts`, puis vérifier les pages de navigation et de catalogue sur ordinateur et mobile.

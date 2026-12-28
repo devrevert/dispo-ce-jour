@@ -1,0 +1,139 @@
+.navigation {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  width: min(100% - 48px, 1280px);
+  margin: 0 auto 48px;
+}
+
+.group {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--dj-border);
+  border-radius: 16px;
+  background: var(--dj-surface);
+}
+
+.heading {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.heading h2 {
+  margin: 0;
+  color: var(--dj-ink);
+  font-size: clamp(18px, 1.7vw, 23px);
+  line-height: 1.15;
+}
+
+.toggle {
+  display: none;
+  flex: none;
+  padding: 7px 10px;
+  border: 1px solid var(--dj-metal);
+  border-radius: 999px;
+  background: var(--dj-surface);
+  color: var(--dj-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.tile {
+  display: flex;
+  min-height: 76px;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 10px;
+  background-color: #222a31;
+  background-position: center;
+  background-size: cover;
+  color: var(--dj-surface);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.tile span {
+  flex: none;
+  color: var(--dj-yellow);
+}
+
+.tile:hover,
+.tile:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 16px #0d111733;
+  outline: 2px solid var(--dj-yellow-dark);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1000px) {
+  .navigation {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .group:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .group:last-child .tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .navigation {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    width: calc(100% - 32px);
+  }
+
+  .group,
+  .group:last-child {
+    grid-column: auto;
+    padding: 14px;
+  }
+
+  .heading {
+    min-height: 42px;
+    margin-bottom: 0;
+  }
+
+  .heading h2 {
+    font-size: 20px;
+  }
+
+  .toggle {
+    display: block;
+  }
+
+  .tiles {
+    display: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 12px;
+  }
+
+  .tiles.expanded {
+    display: grid;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile {
+    transition: none;
+  }
+}

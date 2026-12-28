@@ -5,10 +5,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { ELECTRICITE, getCategoryImage, QUINCAILLERIE } from "@/lib/category-navigation";
+import { HomeUniverseHero } from "@/components/layout/HomeUniverseHero";
+import { getCategoryImage } from "@/lib/category-navigation";
 import {
   CATEGORIES,
   CATEGORY_SUBCATEGORIES,
+  getCatalogCategoryPath,
   matchesCatalogSearch,
   normalizeCatalogSearch,
   type StoreProduct,
@@ -26,8 +28,6 @@ type ProductTab = (typeof PRODUCT_TABS)[number]["id"];
 
 export default function HomePage() {
   const router = useRouter();
-  const [openZone, setOpenZone] = useState<"l" | "r" | null>(null);
-  const [mobileOpenZone, setMobileOpenZone] = useState<"l" | "r" | null>("l");
   const [menuClosed, setMenuClosed] = useState(true);
   const [menuCollapsed, setMenuCollapsed] = useState(false);
   const [activeTab, setActiveTab] = useState<ProductTab>("populaire");
@@ -92,15 +92,6 @@ export default function HomePage() {
     }
   }, [isLiveSearchOpen]);
 
-  const heroClass = [
-    "hero",
-    openZone === "l" ? "open-l" : "",
-    openZone === "r" ? "open-r" : "",
-    isLiveSearchOpen ? "is-nav" : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
-
   const handleSearch = (query: string) => {
     if (query) {
       router.push(`/recherche?q=${encodeURIComponent(query)}`);
@@ -150,6 +141,7 @@ export default function HomePage() {
         );
         return {
           category,
+          href: getCatalogCategoryPath(category.slug),
           subcategories: matchingSubcategories.length > 0
             ? matchingSubcategories
             : matchingProducts.length > 0
@@ -167,99 +159,29 @@ export default function HomePage() {
         onSearchChange={setLiveSearchQuery}
       />
 
-      <section
-        className={heroClass}
-        id="hero"
-        aria-label="Catégories"
-        onMouseLeave={() => setOpenZone(null)}
-      >
-        <section
-          className={`zone l${openZone === "l" ? " is-open" : ""}${mobileOpenZone === "l" ? " mobile-open" : ""}`}
-          onMouseEnter={() => setOpenZone("l")}
-        >
-          <h1 className="zt">
-            <span className="desktop-zone-title">Électricité</span>
-            <button
-              className="mobile-zone-toggle"
-              type="button"
-              aria-expanded={mobileOpenZone === "l"}
-              onClick={() => setMobileOpenZone((current) => current === "l" ? null : "l")}
-            >
-              Électricité
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-            </button>
-          </h1>
-          <div className="tiles">
-            {ELECTRICITE.map((tile) => {
-              const image = getCategoryImage(tile.href.split("/").pop() ?? "");
-              return (
-                <Link
-                  key={tile.label}
-                  href={tile.href}
-                  className={`tile ${tile.cls}`}
-                  scroll={false}
-                  style={image ? { backgroundImage: `url("${image}")` } : undefined}
-                >
-                  <span className="name">{tile.label}</span>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
+      {!isLiveSearchOpen && <HomeUniverseHero />}
 
-        <section
-          className={`zone r${openZone === "r" ? " is-open" : ""}${mobileOpenZone === "r" ? " mobile-open" : ""}`}
-          onMouseEnter={() => setOpenZone("r")}
-        >
-          <h2 className="zt">
-            <span className="desktop-zone-title">Quincaillerie - Serrurerie</span>
-            <button
-              className="mobile-zone-toggle"
-              type="button"
-              aria-expanded={mobileOpenZone === "r"}
-              onClick={() => setMobileOpenZone((current) => current === "r" ? null : "r")}
-            >
-              Quincaillerie - Serrurerie
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-            </button>
-          </h2>
-          <div className="tiles">
-            {QUINCAILLERIE.map((tile) => {
-              const image = getCategoryImage(tile.href.split("/").pop() ?? "");
-              return (
-                <Link
-                  key={tile.label}
-                  href={tile.href}
-                  className={`tile ${tile.cls}`}
-                  style={image ? { backgroundImage: `url("${image}")` } : undefined}
-                >
-                  <span className="name">{tile.label}</span>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
-        {liveSearchQuery.trim() && (
+      {liveSearchQuery.trim() && (
           <div className="hnav" id="live-search-results" role="region" aria-label={`Résultats instantanés pour ${liveSearchQuery}`}>
             <div className="hn-head">
               <button className="hn-back" type="button" onClick={() => setLiveSearchQuery("")}>Retour aux catégories</button>
               <p aria-live="polite">{liveProducts.length} produit{liveProducts.length === 1 ? "" : "s"}</p>
             </div>
-            {liveGroups.map(({ category, subcategories }) => (
+            {liveGroups.map(({ category, href, subcategories }) => (
               <section className="hn-group" key={category.slug}>
                 <h2 className="hn-label">{category.name}</h2>
                 <div className="hn-tiles">
                   {subcategories.length > 0 ? subcategories.map((subcategory) => (
                     <Link
                       className="hn-tile"
-                      href={`/catalogue/${category.slug}/${subcategory.slug}`}
+                      href={getCatalogCategoryPath(category.slug, subcategory.slug)}
                       key={subcategory.slug}
                       scroll={false}
                     >
                       {subcategory.name}
                     </Link>
                   )) : (
-                    <Link className="hn-tile" href={`/catalogue/${category.slug}`} scroll={false}>
+                    <Link className="hn-tile" href={href} scroll={false}>
                       Voir toute la famille
                     </Link>
                   )}
@@ -288,7 +210,6 @@ export default function HomePage() {
             </Link>
           </div>
         )}
-      </section>
 
       <div className={`menu ${menuClosed ? "is-closed" : "is-open"}${menuCollapsed ? " is-collapsed" : ""}`}>
         <button
@@ -308,33 +229,13 @@ export default function HomePage() {
         )}
         <nav id="primary-menu" aria-label="Navigation principale" onClick={() => setMenuClosed(true)}>
           <a href="#r-tout">Catalogue</a>
+          <Link href="/catalogue/electricite">Électricité</Link>
+          <Link href="/catalogue/quincaillerie-serrurerie">Serrurerie</Link>
+          <Link href="/catalogue/visserie-consommables">Visserie &amp; Consommables</Link>
           <Link href="/conseils">Conseils et guides</Link>
           <Link href="/services">Services</Link>
           <a href="#promos" className="promo" onClick={() => setActiveTab("promotion")}>Promos</a>
         </nav>
-      </div>
-
-      <section className="promo" aria-label="Offres du moment">
-        <div className="carousel">
-          <div className="slide on" style={{ background: "linear-gradient(120deg, #1556D6 0 58%, #FFC800 58% 100%)" }}>
-            <div className="slide-copy">
-              <span>Offre du moment</span>
-              <strong>-20 % sur tout l&apos;éclairage</strong>
-              <small>Professionnels et particuliers</small>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <div className="ticker" aria-label="Offre en cours">
-        <div className="track">
-          {[0, 1].map((group) => (
-            <div className="grp" key={group} aria-hidden={group === 1}>
-              <span>Dispo ce Jour.fr - Remise de 20 % sur tout le catalogue éclairage !</span>
-              <span>Dispo ce Jour.fr - Remise de 20 % sur tout le catalogue éclairage !</span>
-            </div>
-          ))}
-        </div>
       </div>
 
       <section className="xfint" id="services" aria-label="Filtre intelligent">

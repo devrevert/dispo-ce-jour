@@ -1,21 +1,58 @@
-export const ELECTRICITE = [
-  { label: "Éclairage", cls: "i1", href: "/catalogue/eclairage" },
-  { label: "Appareillage et tableaux électriques", cls: "i2", href: "/catalogue/appareillage" },
-  { label: "Mesure et détection", cls: "i3", href: "/catalogue/mesure" },
-  { label: "Câbles, rallonges et multiprises", cls: "i4", href: "/catalogue/cables" },
-  { label: "Conduits et cheminement", cls: "i5", href: "/catalogue/conduits" },
-  { label: "Consommable", cls: "i6", href: "/catalogue/consommable" },
+const ELECTRICITE_V1 = [
+  { label: "Éclairage", href: "/catalogue/eclairage" },
+  { label: "Appareillage et tableaux électriques", href: "/catalogue/appareillage" },
+  { label: "Mesure et détection", href: "/catalogue/mesure" },
+  { label: "Câbles, rallonges et multiprises", href: "/catalogue/cables" },
+  { label: "Conduits et cheminement", href: "/catalogue/conduits" },
+  { label: "Consommable", href: "/catalogue/consommable" },
 ] as const;
 
+export const ELECTRICITE = ELECTRICITE_V1.filter((tile) => tile.href !== "/catalogue/consommable");
+
 export const QUINCAILLERIE = [
-  { label: "Équipements de portes et fenêtres", cls: "i7", href: "/catalogue/portes-fenetres" },
-  { label: "Serrures et verrous", cls: "i8", href: "/catalogue/serrures" },
-  { label: "Cylindres", cls: "i9", href: "/catalogue/cylindres" },
-  { label: "Contrôles d’accès et protection", cls: "i10", href: "/catalogue/controle-acces" },
-  { label: "Portails, garage et ferrures", cls: "i11", href: "/catalogue/portails" },
-  { label: "Coffres et armoires à clés", cls: "i12", href: "/catalogue/coffres" },
-  { label: "Boîtes aux lettres", cls: "i13", href: "/catalogue/boites-lettres" },
-  { label: "Agencement et ameublement", cls: "i14", href: "/catalogue/agencement" },
+  { label: "Équipements de portes et fenêtres", href: "/catalogue/portes-fenetres" },
+  { label: "Serrures et verrous", href: "/catalogue/serrures" },
+  { label: "Cylindres", href: "/catalogue/cylindres" },
+  { label: "Contrôles d’accès et protection", href: "/catalogue/controle-acces" },
+  { label: "Portails, garage et ferrures", href: "/catalogue/portails" },
+  { label: "Coffres et armoires à clés", href: "/catalogue/coffres" },
+  { label: "Boîtes aux lettres", href: "/catalogue/boites-lettres" },
+  { label: "Agencement et ameublement", href: "/catalogue/agencement" },
+] as const;
+
+export const VISSERIE_CONSOMMABLES = [
+  { label: "Visserie et fixations", href: "/catalogue/visserie-consommables/visserie-fixations" },
+  { label: "Adhésifs isolants", href: "/catalogue/visserie-consommables/adhesifs-isolants" },
+  { label: "Piles et batteries", href: "/catalogue/visserie-consommables/piles-batteries" },
+  { label: "Protection EPI", href: "/catalogue/visserie-consommables/protection-epi" },
+  { label: "Raccordement", href: "/catalogue/visserie-consommables/raccordement" },
+  { label: "Rubans et attaches", href: "/catalogue/visserie-consommables/rubans-attaches" },
+] as const;
+
+export const ELECTRICITE_FAMILIES = ELECTRICITE;
+
+export const STORE_UNIVERSES = [
+  {
+    slug: "electricite",
+    label: "Électricité",
+    href: "/catalogue/electricite",
+    description: "Appareillage, câbles, conduits, éclairage, mesure et détection.",
+    image: "/images/categories/electricite/electricite.webp",
+  },
+  {
+    slug: "quincaillerie-serrurerie",
+    label: "Serrurerie",
+    href: "/catalogue/quincaillerie-serrurerie",
+    description: "Cylindres, serrures, contrôle d’accès, portes, fenêtres et portails.",
+    image: "/images/categories/serrurerie/serrurerie.webp",
+  },
+  {
+    slug: "visserie-consommables",
+    label: "Visserie & Consommables",
+    href: "/catalogue/visserie-consommables",
+    description: "Fixations, adhésifs, piles, EPI, raccordement, rubans et attaches.",
+    image: "/images/categories/visserie-consommables/visserie-consommables.webp",
+  },
 ] as const;
 
 const CATEGORY_IMAGES_DIRECTORY = "/images/categories";
@@ -29,6 +66,14 @@ export const CATEGORY_IMAGES: Record<string, string> = {
   cables: `${CATEGORY_IMAGES_DIRECTORY}/electricite/famille/cable-rallonge/cable-rallonge.webp`,
   conduits: `${CATEGORY_IMAGES_DIRECTORY}/electricite/famille/conduit/conduit.webp`,
   consommable: `${CATEGORY_IMAGES_DIRECTORY}/electricite/famille/consommable/consommable.webp`,
+  "visserie-consommables": `${CATEGORY_IMAGES_DIRECTORY}/visserie-consommables/visserie-consommables.webp`,
+  consommables: `${CATEGORY_IMAGES_DIRECTORY}/visserie-consommables/visserie-consommables.webp`,
+  "visserie-fixations": `${CATEGORY_IMAGES_DIRECTORY}/visserie-consommables/famille/visserie-fixations/visserie-fixations.webp`,
+  "adhesifs-isolants": `${CATEGORY_IMAGES_DIRECTORY}/visserie-consommables/famille/adhesifs-isolants/adhesifs-isolants.webp`,
+  "piles-batteries": `${CATEGORY_IMAGES_DIRECTORY}/visserie-consommables/famille/piles-batteries/piles-batteries.webp`,
+  "protection-epi": `${CATEGORY_IMAGES_DIRECTORY}/visserie-consommables/famille/protection-epi/protection-epi.webp`,
+  raccordement: `${CATEGORY_IMAGES_DIRECTORY}/visserie-consommables/famille/raccordement/raccordement.webp`,
+  "rubans-attaches": `${CATEGORY_IMAGES_DIRECTORY}/visserie-consommables/famille/rubans-attaches/rubans-attaches.webp`,
   "quincaillerie-serrurerie": `${CATEGORY_IMAGES_DIRECTORY}/serrurerie/serrurerie.webp`,
   "portes-fenetres": `${CATEGORY_IMAGES_DIRECTORY}/serrurerie/famille/equipement-porte-fenetre/equipement-porte-fenetre.webp`,
   serrures: `${CATEGORY_IMAGES_DIRECTORY}/serrurerie/famille/verrou-serrure-cadena/verrou-serrure-cadena.webp`,
@@ -48,6 +93,7 @@ const CATEGORY_BANNER_IMAGES: Record<string, string> = {
   cables: `${BANNER_IMAGES_DIRECTORY}/electricite/cable-rallonge/cable-rallonge.webp`,
   conduits: `${BANNER_IMAGES_DIRECTORY}/electricite/conduit/conduit.webp`,
   consommable: `${BANNER_IMAGES_DIRECTORY}/electricite/consommable/consommable.webp`,
+  "visserie-consommables": `${BANNER_IMAGES_DIRECTORY}/visserie-consommables/visserie-consommables.webp`,
   "quincaillerie-serrurerie": `${BANNER_IMAGES_DIRECTORY}/serrurerie/serrurerie.webp`,
   "portes-fenetres": `${BANNER_IMAGES_DIRECTORY}/serrurerie/equipement-porte-fenetre/equipement-porte-fenetre.webp`,
   serrures: `${BANNER_IMAGES_DIRECTORY}/serrurerie/verrou-serrure-cadena/verrou-serrure-cadena.webp`,
@@ -189,5 +235,12 @@ export function getSubcategoryImage(categorySlug: string, subcategorySlug: strin
 
 export const CATEGORY_NAVIGATION_GROUPS = [
   { id: "l", title: "Électricité", tiles: ELECTRICITE },
-  { id: "r", title: "Quincaillerie - Serrurerie", tiles: QUINCAILLERIE },
+  { id: "r", title: "Serrurerie", tiles: QUINCAILLERIE },
+] as const;
+
+export const CATEGORY_NAVIGATION_GROUPS_V2 = [
+  ...CATEGORY_NAVIGATION_GROUPS.map((group) => group.id === "l"
+    ? { ...group, tiles: ELECTRICITE_FAMILIES }
+    : group),
+  { id: "v", title: "Visserie & Consommables", tiles: VISSERIE_CONSOMMABLES },
 ] as const;
