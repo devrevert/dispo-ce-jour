@@ -5,6 +5,8 @@
 
 # Migrations PostgreSQL
 
+`006_visserie_catalogue.sql` ajoute l’univers Visserie & Consommables, déplace l’ancienne catégorie consommable sans réaffecter les produits et enregistre les redirections permanentes historiques.
+
 ## À quoi sert ce dossier
 
 Il conserve les scripts versionnés qui définissent l’évolution du schéma SQL. La migration actuelle est `001_init_schema.sql`.

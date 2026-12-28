@@ -2,58 +2,49 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { CATEGORY_NAVIGATION_GROUPS, getCategoryImage } from "@/lib/category-navigation";
+import { CATEGORY_NAVIGATION_GROUPS_V2, getCategoryImage } from "@/lib/category-navigation";
+import styles from "./CategoryNavigation.module.css";
 
-type CategoryZone = (typeof CATEGORY_NAVIGATION_GROUPS)[number]["id"];
+type CategoryZone = (typeof CATEGORY_NAVIGATION_GROUPS_V2)[number]["id"];
 
 export function CategoryNavigation() {
-  const [openZone, setOpenZone] = useState<CategoryZone | null>(null);
   const [mobileOpenZone, setMobileOpenZone] = useState<CategoryZone | null>("l");
 
   return (
-    <section
-      className={`hero category-navigation${openZone ? ` open-${openZone}` : ""}`}
-      aria-label="Catégories"
-      onMouseLeave={() => setOpenZone(null)}
-    >
-      {CATEGORY_NAVIGATION_GROUPS.map((group) => (
-        <section
-          className={`zone ${group.id}${openZone === group.id ? " is-open" : ""}${mobileOpenZone === group.id ? " mobile-open" : ""}`}
-          key={group.id}
-          onMouseEnter={() => setOpenZone(group.id)}
-        >
-          <h2 className="zt">
-            <span className="desktop-zone-title">{group.title}</span>
+    <nav className={styles.navigation} aria-label="Parcourir les catégories">
+      {CATEGORY_NAVIGATION_GROUPS_V2.map((group) => (
+        <section className={styles.group} key={group.id}>
+          <div className={styles.heading}>
+            <h2>{group.title}</h2>
             <button
-              className="mobile-zone-toggle"
+              className={styles.toggle}
               type="button"
               aria-expanded={mobileOpenZone === group.id}
               aria-controls={`category-tiles-${group.id}`}
               onClick={() => setMobileOpenZone((current) => current === group.id ? null : group.id)}
             >
-              {group.title}
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+              {mobileOpenZone === group.id ? "Réduire" : "Voir les familles"}
             </button>
-          </h2>
-          <div className="tiles" id={`category-tiles-${group.id}`}>
+          </div>
+          <div className={`${styles.tiles}${mobileOpenZone === group.id ? ` ${styles.expanded}` : ""}`} id={`category-tiles-${group.id}`}>
             {group.tiles.map((tile) => {
               const slug = tile.href.split("/").pop() ?? "";
               const image = getCategoryImage(slug);
               return (
                 <Link
-                  className={`tile ${tile.cls}`}
+                  className={styles.tile}
                   href={tile.href}
                   key={tile.href}
-                  scroll={false}
-                  style={image ? { backgroundImage: `url("${image}")` } : undefined}
+                  style={image ? { backgroundImage: `linear-gradient(0deg, #0d1117d9, #0d111729), url("${image}")` } : undefined}
                 >
-                  <span className="name">{tile.label}</span>
+                  {tile.label}
+                  <span aria-hidden="true">→</span>
                 </Link>
               );
             })}
           </div>
         </section>
       ))}
-    </section>
+    </nav>
   );
 }

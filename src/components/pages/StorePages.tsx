@@ -12,6 +12,7 @@ import { getCategoryBannerImage, getCategoryImage, getSubcategoryImage } from "@
 import {
   CATEGORIES,
   CATEGORY_SUBCATEGORIES,
+  getCatalogCategoryPath,
   INFORMATION_PAGES,
   matchesCatalogSearch,
   type StoreProduct,
@@ -36,7 +37,7 @@ interface CartLine {
   delivery?: string;
 }
 
-const ELECTRIC_CATEGORIES = ["eclairage", "appareillage", "mesure", "cables", "conduits", "consommable"];
+const ELECTRIC_CATEGORIES = ["eclairage", "appareillage", "mesure", "cables", "conduits"];
 const LOCK_CATEGORIES = ["portes-fenetres", "serrures", "cylindres", "controle-acces", "portails", "coffres", "boites-lettres", "agencement"];
 const CATEGORY_FILTERS: Record<string, string[]> = {
   eclairage: ["Culot", "Technologie", "Forme", "Dimmable", "Connectivité"],
@@ -55,6 +56,7 @@ const CATEGORY_BANNERS: Record<string, [string, string]> = {
   cables: ["Trouvez le câble ou la rallonge qu’il vous faut", "Recherche guidée, étape par étape."],
   conduits: ["Trouvez le bon cheminement pour vos câbles", "Recherche guidée, étape par étape."],
   consommable: ["Trouvez vos consommables en quelques clics", "Recherche guidée, étape par étape."],
+  "visserie-consommables": ["Visserie & Consommables", "Visserie et fixations, adhésifs isolants, piles et batteries, protection EPI, raccordement, rubans et attaches."],
   "portes-fenetres": ["Équipez vos portes et fenêtres", "Recherche guidée, étape par étape."],
   serrures: ["Trouvez la serrure qui vous protège", "Recherche guidée, étape par étape."],
   "controle-acces": ["Trouvez votre contrôle d’accès", "Recherche guidée, étape par étape."],
@@ -281,10 +283,18 @@ export function StorePages({ route: rawRoute, query, guideCategory, products, cm
       return products.filter((product) => product.oldPrice !== undefined && product.price !== undefined && product.oldPrice > product.price);
     }
     if (route === "catalogue" || route === "catalogue/tout") return products;
-    const [, slug, subcategorySlug] = route.startsWith("catalogue/") ? route.split("/") : [];
-    if (slug === "electricite") return products.filter((product) => ELECTRIC_CATEGORIES.includes(product.category));
-    if (slug === "quincaillerie-serrurerie" || slug === "quincaillerie") {
+    const [, firstSlug, secondSlug, thirdSlug] = route.startsWith("catalogue/") ? route.split("/") : [];
+    const firstCategory = CATEGORIES.find((category) => category.slug === firstSlug);
+    const nestedFamily = firstCategory?.children.find((child) => child === secondSlug);
+    const slug = nestedFamily ?? firstSlug;
+    const subcategorySlug = nestedFamily ? thirdSlug : secondSlug;
+    if (!nestedFamily && slug === "electricite") return products.filter((product) => ELECTRIC_CATEGORIES.includes(product.category));
+    if (!nestedFamily && (slug === "quincaillerie-serrurerie" || slug === "quincaillerie")) {
       return products.filter((product) => LOCK_CATEGORIES.includes(product.category));
+    }
+    if (!nestedFamily && slug === "visserie-consommables") {
+      const familySlugs = firstCategory?.children ?? [];
+      return products.filter((product) => familySlugs.some((familySlug) => familySlug === product.category));
     }
     return products.filter((product) =>
       product.category === slug && (!subcategorySlug || product.subcategory === subcategorySlug),
@@ -317,20 +327,20 @@ export function StorePages({ route: rawRoute, query, guideCategory, products, cm
   );
 
   const renderCatalog = () => {
-    const slug = route.startsWith("catalogue/") ? route.split("/")[1] : "";
-    const rootCategory = CATEGORIES.find((category) => category.slug === slug);
-    const subcategorySlug = route.startsWith("catalogue/") ? route.split("/")[2] : "";
+    const [, firstSlug, secondSlug, thirdSlug] = route.startsWith("catalogue/") ? route.split("/") : [];
+    const firstCategory = CATEGORIES.find((category) => category.slug === firstSlug);
+    const nestedFamilySlug = firstCategory?.children.find((child) => child === secondSlug);
+    const slug = nestedFamilySlug ?? firstSlug ?? "";
+    const rootCategory = nestedFamilySlug ? firstCategory : CATEGORIES.find((category) => category.slug === slug);
+    const category = nestedFamilySlug ? CATEGORIES.find((item) => item.slug === nestedFamilySlug) : rootCategory;
+    const subcategorySlug = (nestedFamilySlug ? thirdSlug : secondSlug) ?? "";
     const subcategory = CATEGORY_SUBCATEGORIES[slug]?.find((item) => item.slug === subcategorySlug);
     const isPromotionRoute = route === "promotions" || route.endsWith("destockage");
-    const title = isPromotionRoute ? "Promotions et déstockage" : subcategory?.name ?? rootCategory?.name ?? "Catalogue";
-    const childSlugs = slug === "electricite"
-      ? ELECTRIC_CATEGORIES
-      : slug === "quincaillerie-serrurerie" || slug === "quincaillerie"
-        ? LOCK_CATEGORIES
-        : [];
+    const title = isPromotionRoute ? "Promotions et déstockage" : subcategory?.name ?? category?.name ?? "Catalogue";
+    const childSlugs = category?.children ?? [];
     const children = childSlugs.map((childSlug) => CATEGORIES.find((category) => category.slug === childSlug)).filter((category) => category !== undefined);
     const familySubcategories = CATEGORY_SUBCATEGORIES[slug] ?? [];
-    const parentCategory = CATEGORIES.find((category) => category.children.some((child) => child === slug));
+    const parentCategory = CATEGORIES.find((item) => item.children.some((child) => child === slug));
     const bannerKey = slug === "quincaillerie-serrurerie" ? "quincaillerie" : slug || "catalogue";
     const banner = CATEGORY_BANNERS[bannerKey] ?? [`Trouvez votre bonheur : ${title}`, "Recherche guidée, étape par étape."];
     const bannerImage = getCategoryBannerImage(slug);
@@ -385,6 +395,7 @@ export function StorePages({ route: rawRoute, query, guideCategory, products, cm
               <nav className="xcrumb" aria-label="Fil d’Ariane">
                 <Link href="/">Accueil</Link> <span aria-hidden="true">/</span> <Link href="/catalogue">Catalogue</Link>
                 {rootCategory && <> <span aria-hidden="true">/</span> <span className="xcr">{rootCategory.name}</span></>}
+                {nestedFamilySlug && category && <> <span aria-hidden="true">/</span> <span className="xcr">{category.name}</span></>}
                 {subcategory && <> <span aria-hidden="true">/</span> <span className="xcr">{subcategory.name}</span></>}
               </nav>
             </div>
@@ -407,7 +418,7 @@ export function StorePages({ route: rawRoute, query, guideCategory, products, cm
                     router.push("/configurateur-cylindre");
                     return;
                   }
-                  const target = rootCategory && rootCategory.children.length === 0
+                  const target = category && category.children.length === 0
                     ? `/recherche-guide?category=${encodeURIComponent(slug)}`
                     : "/recherche-guide";
                   router.push(target);
@@ -424,7 +435,7 @@ export function StorePages({ route: rawRoute, query, guideCategory, products, cm
             {children.map((category) => {
               const image = getCategoryImage(category.slug);
               return (
-                <Link className="xsub" key={category.slug} href={`/catalogue/${category.slug}`} scroll={false}>
+                <Link className="xsub" key={category.slug} href={getCatalogCategoryPath(category.slug)} scroll={false}>
                   <span
                     className={`category-visual ${category.slug}${image ? " has-image" : ""}`}
                     aria-hidden="true"
@@ -787,7 +798,6 @@ export function StorePages({ route: rawRoute, query, guideCategory, products, cm
   return (
     <>
       <Header searchQuery={liveSearchQuery} onSearchChange={setLiveSearchQuery} />
-      {!isTunnelRoute && <CategoryNavigation />}
       <nav className={`route-nav ${menuClosed ? "is-closed" : "is-open"}`} aria-label="Navigation principale">
         <button
           className="mobile-menu-toggle"
@@ -811,6 +821,7 @@ export function StorePages({ route: rawRoute, query, guideCategory, products, cm
           <Link href="/promotions">Promotions</Link>
         </div>
       </nav>
+      {!isTunnelRoute && <CategoryNavigation />}
       {content}
       <Footer />
     </>

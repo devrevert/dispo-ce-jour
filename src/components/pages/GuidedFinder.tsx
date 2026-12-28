@@ -149,7 +149,7 @@ export function GuidedFinder({ onClose, initialCategorySlug, products }: GuidedF
                     )}
                     <span className="finder-option-copy">
                       <strong>{option.name}</strong>
-                      <span>Choisir cet univers →</span>
+                      <span>Choisir cette catégorie →</span>
                     </span>
                   </button>
                 );
@@ -159,7 +159,7 @@ export function GuidedFinder({ onClose, initialCategorySlug, products }: GuidedF
         )}
         {group && !category && (
           <>
-            <button className="finder-back" type="button" onClick={() => setGroupSlug(null)}>← Modifier l’univers</button>
+            <button className="finder-back" type="button" onClick={() => setGroupSlug(null)}>← Modifier la catégorie</button>
             <p>Quel type de produit cherchez-vous dans {group.name.toLocaleLowerCase("fr-FR")} ?</p>
             <div className="finder-options">
               {children.map((option) => {

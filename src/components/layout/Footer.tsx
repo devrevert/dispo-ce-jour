@@ -18,7 +18,8 @@ export function Footer() {
             <h3>Catalogue</h3>
             <ul>
               <li><Link href="/catalogue/electricite" scroll={false}>Électricité</Link></li>
-              <li><Link href="/catalogue/quincaillerie-serrurerie" scroll={false}>Quincaillerie - Serrurerie</Link></li>
+              <li><Link href="/catalogue/quincaillerie-serrurerie" scroll={false}>Serrurerie</Link></li>
+              <li><Link href="/catalogue/visserie-consommables" scroll={false}>Visserie &amp; Consommables</Link></li>
               <li><Link href="/promotions">Promotions</Link></li>
               <li><Link href="/catalogue/destockage">Déstockage</Link></li>
             </ul>
@@ -42,9 +43,7 @@ export function Footer() {
             </ul>
           </div>
         </div>
-        <p className="sf-bottom">
-          © {new Date().getFullYear()} DispoceJour.fr · Quincaillerie · Serrurerie · Électricité · Un site du groupe Revert
-        </p>
+        <p className="sf-bottom">© {new Date().getFullYear()} DispoceJour.fr · Électricité · Serrurerie · Visserie &amp; Consommables · Un site du groupe Revert</p>
       </div>
       <Image
         className="sf-watermark"

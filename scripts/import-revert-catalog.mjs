@@ -142,6 +142,7 @@ function loadLocalEnvironment() {
 export async function importCatalog(pool, products) {
   const categoryResult = await pool.query("SELECT id, slug FROM categories WHERE actif = TRUE");
   const categories = new Map(categoryResult.rows.map((category) => [category.slug, category.id]));
+  if (categories.has("consommables")) categories.set("consommable", categories.get("consommables"));
   const missingSlugs = [...new Set(products.map((product) => product.categorieSlug).filter((slug) => !categories.has(slug)))];
   if (missingSlugs.length) throw new Error(`Catégories inconnues ou inactives : ${missingSlugs.join(", ")}.`);
 

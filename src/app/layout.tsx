@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Source_Sans_3 } from "next/font/google";
+import "@/styles/tokens.css";
 import "./globals.css";
 
 const sourceSans = Source_Sans_3({
@@ -9,9 +10,8 @@ const sourceSans = Source_Sans_3({
 });
 
 export const metadata: Metadata = {
-  title: "DispoceJour.fr — Accueil",
-  description:
-    "Matériel électrique, éclairage, lampes, ampoules et équipements disponibles le jour même.",
+  title: "DispoceJour.fr — Fournitures techniques",
+  description: "Fournitures techniques : électricité, serrurerie, visserie et consommables.",
 };
 
 export const viewport: Viewport = {

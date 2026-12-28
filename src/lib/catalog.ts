@@ -23,7 +23,7 @@ export interface StoreProduct {
   isGoodDeal?: boolean;
 }
 
-export const CATEGORIES = [
+const V1_CATEGORIES = [
   { slug: "electricite", name: "Électricité", children: ["eclairage", "appareillage", "mesure", "cables", "conduits", "consommable"] },
   { slug: "quincaillerie-serrurerie", name: "Quincaillerie - Serrurerie", children: ["portes-fenetres", "serrures", "cylindres", "controle-acces", "portails", "coffres", "boites-lettres", "agencement"] },
   { slug: "eclairage", name: "Éclairage", children: [] },
@@ -41,6 +41,36 @@ export const CATEGORIES = [
   { slug: "boites-lettres", name: "Boîtes aux lettres", children: [] },
   { slug: "agencement", name: "Agencement et ameublement", children: [] },
 ] as const;
+
+export const CATEGORIES = [
+  ...V1_CATEGORIES
+    .filter((category) => category.slug !== "consommable")
+    .map((category) => category.slug === "electricite"
+      ? { ...category, children: category.children.filter((slug) => slug !== "consommable") }
+      : category.slug === "quincaillerie-serrurerie"
+        ? { ...category, name: "Serrurerie" }
+        : category),
+  {
+    slug: "visserie-consommables",
+    name: "Visserie & Consommables",
+    children: ["visserie-fixations", "adhesifs-isolants", "piles-batteries", "protection-epi", "raccordement", "rubans-attaches", "consommables"],
+  },
+  { slug: "visserie-fixations", name: "Visserie et fixations", children: [] },
+  { slug: "adhesifs-isolants", name: "Adhésifs isolants", children: [] },
+  { slug: "piles-batteries", name: "Piles et batteries", children: [] },
+  { slug: "protection-epi", name: "Protection EPI", children: [] },
+  { slug: "raccordement", name: "Raccordement", children: [] },
+  { slug: "rubans-attaches", name: "Rubans et attaches", children: [] },
+  { slug: "consommables", name: "Consommables", children: [] },
+] as const;
+
+export function getCatalogCategoryPath(categorySlug: string, subcategorySlug?: string) {
+  const parent = CATEGORIES.find((category) => category.children.some((child) => child === categorySlug));
+  const base = parent?.slug === "visserie-consommables"
+    ? `/catalogue/${parent.slug}/${categorySlug}`
+    : `/catalogue/${categorySlug}`;
+  return subcategorySlug ? `${base}/${subcategorySlug}` : base;
+}
 
 export interface StoreSubcategory {
   slug: string;
