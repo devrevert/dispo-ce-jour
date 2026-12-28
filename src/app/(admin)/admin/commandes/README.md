@@ -1,6 +1,6 @@
 <!-- DISPOCEJOUR-README-BANNER -->
 <p align="center">
-  <img src="../../../../../docs/assets/readme-banner.svg" alt="DispoceJour.fr — bannière animée" width="100%" />
+  <img src="../../../../../docs/assets/readme-logo-anime.svg" alt="Logo officiel DispoceJour.fr animé" width="160" />
 </p>
 
 # Administration des commandes
@@ -17,5 +17,5 @@ La boutique ne crée pas encore de commande réelle et ne déclenche aucun paiem
 
 <!-- DISPOCEJOUR-README-FOOTER -->
 <p align="center">
-  <img src="../../../../../docs/assets/readme-footer.svg" alt="DispoceJour.fr — pied de page animé" width="100%" />
+  <img src="../../../../../public/images/dispocejour-logo-sans-contour.png" alt="Logo officiel DispoceJour.fr" width="88" />
 </p>

@@ -1,6 +1,6 @@
 <!-- DISPOCEJOUR-README-BANNER -->
 <p align="center">
-  <img src="../../docs/assets/readme-banner.svg" alt="DispoceJour.fr — bannière animée" width="100%" />
+  <img src="../../docs/assets/readme-logo-anime.svg" alt="Logo officiel DispoceJour.fr animé" width="160" />
 </p>
 
 # Routes Next.js (`src/app/`)
@@ -29,5 +29,5 @@ Les ventes en ligne ne sont pas encore actives : le panier reste local et aucune
 
 <!-- DISPOCEJOUR-README-FOOTER -->
 <p align="center">
-  <img src="../../docs/assets/readme-footer.svg" alt="DispoceJour.fr — pied de page animé" width="100%" />
+  <img src="../../public/images/dispocejour-logo-sans-contour.png" alt="Logo officiel DispoceJour.fr" width="88" />
 </p>
