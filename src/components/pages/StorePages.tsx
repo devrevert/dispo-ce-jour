@@ -798,7 +798,6 @@ export function StorePages({ route: rawRoute, query, guideCategory, products, cm
   return (
     <>
       <Header searchQuery={liveSearchQuery} onSearchChange={setLiveSearchQuery} />
-      {!isTunnelRoute && <CategoryNavigation />}
       <nav className={`route-nav ${menuClosed ? "is-closed" : "is-open"}`} aria-label="Navigation principale">
         <button
           className="mobile-menu-toggle"
@@ -822,6 +821,7 @@ export function StorePages({ route: rawRoute, query, guideCategory, products, cm
           <Link href="/promotions">Promotions</Link>
         </div>
       </nav>
+      {!isTunnelRoute && <CategoryNavigation />}
       {content}
       <Footer />
     </>

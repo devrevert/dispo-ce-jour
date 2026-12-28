@@ -125,7 +125,7 @@ export function CategoriesAdmin() {
         <div className="admin-form-grid">
           <label>Nom<input maxLength={120} onChange={(event) => setForm({ ...form, nom: event.target.value })} required value={form.nom} /></label>
           <label>Slug<input maxLength={120} onChange={(event) => setForm({ ...form, slug: event.target.value })} placeholder="généré depuis le nom" value={form.slug} /></label>
-          <label>Univers
+          <label>Catégorie
             <select onChange={(event) => setForm({ ...form, univers: event.target.value as Category["univers"] })} value={form.univers}>
               <option value="commun">Commun</option>
               <option value="pro">Professionnel</option>
@@ -154,7 +154,7 @@ export function CategoriesAdmin() {
         {loading ? <p>Chargement…</p> : (
           <div className="admin-table-scroll">
             <table className="admin-table">
-              <thead><tr><th>Nom</th><th>Slug</th><th>Univers</th><th>Parente</th><th>État</th><th>Actions</th></tr></thead>
+              <thead><tr><th>Nom</th><th>Slug</th><th>Catégorie</th><th>Parente</th><th>État</th><th>Actions</th></tr></thead>
               <tbody>
                 {categories.map((category) => (
                   <tr key={category.id}>

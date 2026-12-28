@@ -83,7 +83,7 @@ export function Header({ searchQuery, onSearch, onSearchChange }: HeaderProps) {
         </span>
         <span>
           <b>Dispo<small>ce</small><i>Jour</i>.fr</b>
-          <em>Quincaillerie · Serrurerie · Électricité</em>
+          <em>Visserie · Serrurerie · Électricité</em>
         </span>
       </Link>
       <form className="search" role="search" onSubmit={handleSubmit}>

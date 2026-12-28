@@ -11,7 +11,7 @@ export function CategoryNavigation() {
   const [mobileOpenZone, setMobileOpenZone] = useState<CategoryZone | null>("l");
 
   return (
-    <nav className={styles.navigation} aria-label="Parcourir les univers">
+    <nav className={styles.navigation} aria-label="Parcourir les catégories">
       {CATEGORY_NAVIGATION_GROUPS_V2.map((group) => (
         <section className={styles.group} key={group.id}>
           <div className={styles.heading}>

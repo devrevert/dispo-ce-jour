@@ -31,7 +31,7 @@ export const VISSERIE_CONSOMMABLES = [
 
 export const ELECTRICITE_FAMILIES = ELECTRICITE;
 
-export const STORE_UNIVERSES = [
+export const STORE_CATEGORIES = [
   {
     slug: "electricite",
     label: "Électricité",

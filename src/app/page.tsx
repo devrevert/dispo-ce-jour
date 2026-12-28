@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { HomeUniverseHero } from "@/components/layout/HomeUniverseHero";
+import { HomeCategoryHero } from "@/components/layout/HomeCategoryHero";
 import { getCategoryImage } from "@/lib/category-navigation";
 import {
   CATEGORIES,
@@ -159,7 +159,34 @@ export default function HomePage() {
         onSearchChange={setLiveSearchQuery}
       />
 
-      {!isLiveSearchOpen && <HomeUniverseHero />}
+      <div className={`menu ${menuClosed ? "is-closed" : "is-open"}${menuCollapsed ? " is-collapsed" : ""}`}>
+        <button
+          className="mobile-menu-toggle"
+          type="button"
+          aria-label={menuClosed ? "Ouvrir le menu" : "Fermer le menu"}
+          aria-controls="primary-menu"
+          aria-expanded={!menuClosed}
+          onClick={() => setMenuClosed((closed) => !closed)}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d={menuClosed ? "M3 6h18M3 12h18M3 18h18" : "M6 6l12 12M18 6 6 18"} />
+          </svg>
+        </button>
+        {!menuClosed && (
+          <button className="menu-backdrop" type="button" aria-label="Fermer le menu" onClick={() => setMenuClosed(true)} />
+        )}
+        <nav id="primary-menu" aria-label="Navigation principale" onClick={() => setMenuClosed(true)}>
+          <a href="#r-tout">Catalogue</a>
+          <Link href="/catalogue/electricite">Électricité</Link>
+          <Link href="/catalogue/quincaillerie-serrurerie">Serrurerie</Link>
+          <Link href="/catalogue/visserie-consommables">Visserie &amp; Consommables</Link>
+          <Link href="/conseils">Conseils et guides</Link>
+          <Link href="/services">Services</Link>
+          <a href="#promos" className="promo" onClick={() => setActiveTab("promotion")}>Promos</a>
+        </nav>
+      </div>
+
+      {!isLiveSearchOpen && <HomeCategoryHero />}
 
       {liveSearchQuery.trim() && (
           <div className="hnav" id="live-search-results" role="region" aria-label={`Résultats instantanés pour ${liveSearchQuery}`}>
@@ -210,33 +237,6 @@ export default function HomePage() {
             </Link>
           </div>
         )}
-
-      <div className={`menu ${menuClosed ? "is-closed" : "is-open"}${menuCollapsed ? " is-collapsed" : ""}`}>
-        <button
-          className="mobile-menu-toggle"
-          type="button"
-          aria-label={menuClosed ? "Ouvrir le menu" : "Fermer le menu"}
-          aria-controls="primary-menu"
-          aria-expanded={!menuClosed}
-          onClick={() => setMenuClosed((closed) => !closed)}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d={menuClosed ? "M3 6h18M3 12h18M3 18h18" : "M6 6l12 12M18 6 6 18"} />
-          </svg>
-        </button>
-        {!menuClosed && (
-          <button className="menu-backdrop" type="button" aria-label="Fermer le menu" onClick={() => setMenuClosed(true)} />
-        )}
-        <nav id="primary-menu" aria-label="Navigation principale" onClick={() => setMenuClosed(true)}>
-          <a href="#r-tout">Catalogue</a>
-          <Link href="/catalogue/electricite">Électricité</Link>
-          <Link href="/catalogue/quincaillerie-serrurerie">Serrurerie</Link>
-          <Link href="/catalogue/visserie-consommables">Visserie &amp; Consommables</Link>
-          <Link href="/conseils">Conseils et guides</Link>
-          <Link href="/services">Services</Link>
-          <a href="#promos" className="promo" onClick={() => setActiveTab("promotion")}>Promos</a>
-        </nav>
-      </div>
 
       <section className="xfint" id="services" aria-label="Filtre intelligent">
         <div className="xfband">
