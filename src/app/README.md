@@ -1,3 +1,8 @@
+<!-- DISPOCEJOUR-README-BANNER -->
+<p align="center">
+  <img src="../../docs/assets/readme-banner.svg" alt="DispoceJour.fr — bannière animée" width="100%" />
+</p>
+
 # Routes Next.js (`src/app/`)
 
 Ce dossier contient l’App Router, les métadonnées globales, le style commun, les routes publiques, l’espace client, le back-office et les API.
@@ -21,3 +26,8 @@ Next.js 15 est utilisé. Les paramètres des routes dynamiques sont des promesse
 ## Pour le propriétaire
 
 Les ventes en ligne ne sont pas encore actives : le panier reste local et aucune commande ou paiement n’est créé depuis le site. Les écrans de commande du back-office ne peuvent traiter que les commandes enregistrées par un système externe ou une future intégration.
+
+<!-- DISPOCEJOUR-README-FOOTER -->
+<p align="center">
+  <img src="../../docs/assets/readme-footer.svg" alt="DispoceJour.fr — pied de page animé" width="100%" />
+</p>

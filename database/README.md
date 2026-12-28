@@ -1,3 +1,8 @@
+<!-- DISPOCEJOUR-README-BANNER -->
+<p align="center">
+  <img src="../docs/assets/readme-banner.svg" alt="DispoceJour.fr — bannière animée" width="100%" />
+</p>
+
 # Base de données
 
 PostgreSQL alimente le catalogue public, le back-office produits/catégories et les espaces client. Le schéma contient également des tables pour les futures commandes, paiements, contenus et journaux d’administration ; leur présence ne signifie pas que les parcours correspondants sont activés.
@@ -28,3 +33,8 @@ Les informations source du catalogue sous `data/imports/revert/` sont exclues de
 ## État fonctionnel
 
 Les comptes clients, sessions, adresses et historique des commandes enregistrées sont accessibles. Le back-office expose les commandes existantes, permet uniquement les transitions logistiques autorisées et permet d’éditer le texte des pages d’information. Aucune commande n’est encore créée par la boutique et le paiement Stripe/webhook n’est pas branché. Les bannières/médias et réglages de livraison/fiscalité ne sont pas encore gérés. Les règles par destination doivent être confirmées avant d’activer les paiements.
+
+<!-- DISPOCEJOUR-README-FOOTER -->
+<p align="center">
+  <img src="../docs/assets/readme-footer.svg" alt="DispoceJour.fr — pied de page animé" width="100%" />
+</p>

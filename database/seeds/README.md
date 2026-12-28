@@ -1,3 +1,8 @@
+<!-- DISPOCEJOUR-README-BANNER -->
+<p align="center">
+  <img src="../../docs/assets/readme-banner.svg" alt="DispoceJour.fr — bannière animée" width="100%" />
+</p>
+
 # Données initiales (seeds)
 
 Ce dossier est réservé aux scripts qui pourront peupler une base locale avec des marques, catégories et produits de test.
@@ -13,3 +18,8 @@ Lorsqu’un seed sera ajouté, il devra pouvoir être relancé sans créer de do
 ## Pour le propriétaire
 
 Ce dossier ne permet pas encore de charger ou modifier le catalogue. Les prix affichés restent ceux des exemples codés dans le front-end.
+
+<!-- DISPOCEJOUR-README-FOOTER -->
+<p align="center">
+  <img src="../../docs/assets/readme-footer.svg" alt="DispoceJour.fr — pied de page animé" width="100%" />
+</p>

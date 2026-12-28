@@ -1,3 +1,8 @@
+<!-- DISPOCEJOUR-README-BANNER -->
+<p align="center">
+  <img src="docs/assets/readme-banner.svg" alt="DispoceJour.fr — bannière animée" width="100%" />
+</p>
+
 # DispoceJour.fr
 
 Boutique web de matériel électrique, éclairage et quincaillerie-serrurerie, construite avec Next.js App Router, React, TypeScript et PostgreSQL.
@@ -75,3 +80,8 @@ npm run build
 - `database/migrations/` : schéma relationnel et évolutions versionnées.
 - `scripts/` : migrations, création du premier administrateur et import du catalogue.
 - `public/images/` : photos et autres ressources statiques.
+
+<!-- DISPOCEJOUR-README-FOOTER -->
+<p align="center">
+  <img src="docs/assets/readme-footer.svg" alt="DispoceJour.fr — pied de page animé" width="100%" />
+</p>

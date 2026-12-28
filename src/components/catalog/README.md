@@ -1,3 +1,8 @@
+<!-- DISPOCEJOUR-README-BANNER -->
+<p align="center">
+  <img src="../../../docs/assets/readme-banner.svg" alt="DispoceJour.fr — bannière animée" width="100%" />
+</p>
+
 # Composants de catalogue
 
 Dossier réservé à d’éventuels composants spécialisés pour les filtres, facettes, grilles, fiches et outils de navigation du catalogue.
@@ -13,3 +18,8 @@ Si le catalogue est extrait ici, clarifier les contrats d’entrée, conserver l
 ## Pour le propriétaire
 
 Ce dossier ne correspond pas à une fonction administrable ou visible en plus sur le site.
+
+<!-- DISPOCEJOUR-README-FOOTER -->
+<p align="center">
+  <img src="../../../docs/assets/readme-footer.svg" alt="DispoceJour.fr — pied de page animé" width="100%" />
+</p>

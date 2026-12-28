@@ -1,3 +1,8 @@
+<!-- DISPOCEJOUR-README-BANNER -->
+<p align="center">
+  <img src="../../docs/assets/readme-banner.svg" alt="DispoceJour.fr — bannière animée" width="100%" />
+</p>
+
 # Composants React
 
 Ce dossier regroupe les éléments réutilisables de l’interface : composants de mise en page, composants de pages, et emplacements prévus pour les composants de catalogue et UI.
@@ -15,3 +20,8 @@ Utiliser des props typées, des liens Next.js pour la navigation interne et des 
 ## Pour le propriétaire
 
 Ces composants construisent l’expérience visible. Les contenus commerciaux restent statiques et ne sont pas éditables depuis un back-office.
+
+<!-- DISPOCEJOUR-README-FOOTER -->
+<p align="center">
+  <img src="../../docs/assets/readme-footer.svg" alt="DispoceJour.fr — pied de page animé" width="100%" />
+</p>

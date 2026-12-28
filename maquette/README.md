@@ -1,3 +1,8 @@
+<!-- DISPOCEJOUR-README-BANNER -->
+<p align="center">
+  <img src="../docs/assets/readme-banner.svg" alt="DispoceJour.fr — bannière animée" width="100%" />
+</p>
+
 # Maquettes et référence HTML
 
 ## Présentation
@@ -13,3 +18,8 @@ La maquette contient des données d’exemple et des règles de démonstration ;
 ## Pour la découverte et le propriétaire
 
 Cette référence permet de comprendre l’apparence et les parcours envisagés, mais elle ne constitue ni le site de production, ni une administration, ni un catalogue fournisseur. Les pages React actuellement disponibles sont décrites dans le README racine.
+
+<!-- DISPOCEJOUR-README-FOOTER -->
+<p align="center">
+  <img src="../docs/assets/readme-footer.svg" alt="DispoceJour.fr — pied de page animé" width="100%" />
+</p>

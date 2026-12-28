@@ -1,3 +1,8 @@
+<!-- DISPOCEJOUR-README-BANNER -->
+<p align="center">
+  <img src="../../docs/assets/readme-banner.svg" alt="DispoceJour.fr — bannière animée" width="100%" />
+</p>
+
 # Données et utilitaires
 
 ## Modules actifs
@@ -17,3 +22,8 @@ Le catalogue public utilise les produits actifs de PostgreSQL via `store-catalog
 ## Pour le propriétaire
 
 Les textes d’information publiés peuvent être gérés depuis `/admin/contenu`. Les pages non publiées utilisent leur texte par défaut. Les produits vendables sont administrés/importés en base ; aucun prix d’exemple statique n’est exposé comme produit public.
+
+<!-- DISPOCEJOUR-README-FOOTER -->
+<p align="center">
+  <img src="../../docs/assets/readme-footer.svg" alt="DispoceJour.fr — pied de page animé" width="100%" />
+</p>

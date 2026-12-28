@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="260" viewBox="0 0 1200 260" role="img" aria-labelledby="title desc">
+  <title id="title">DispoceJour.fr</title>
+  <desc id="desc">Bannière anthracite et jaune pour la documentation DispoceJour.fr.</desc>
+  <defs>
+    <linearGradient id="glow" x1="0" x2="1">
+      <stop offset="0" stop-color="#FFC800" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#FFC800" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#FFC800" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M36 0H0V36" fill="none" stroke="#fff" stroke-opacity=".035"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="260" rx="22" fill="#0C1012"/>
+  <rect width="1200" height="260" rx="22" fill="url(#grid)"/>
+  <path d="M0 232H1200" stroke="#23282C" stroke-width="28"/>
+  <path d="M0 232H1200" stroke="#FFC800" stroke-width="5"/>
+  <path d="M0 232H1200" stroke="url(#glow)" stroke-width="12" stroke-dasharray="240 960">
+    <animate attributeName="stroke-dashoffset" from="1200" to="0" dur="5s" repeatCount="indefinite"/>
+  </path>
+  <g transform="translate(72 62)">
+    <path d="M28 0v34m28-34v34M18 34h48v23a24 24 0 0 1-48 0zM42 81v25" fill="none" stroke="#FFC800" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="174" y="126" fill="#fff" font-family="Arial, sans-serif" font-size="54" font-weight="800" letter-spacing="-1">DispoceJour<tspan fill="#FFC800">.fr</tspan></text>
+  <text x="178" y="169" fill="#CFD8DC" font-family="Arial, sans-serif" font-size="21" letter-spacing="2">ÉLECTRICITÉ · ÉCLAIRAGE · QUINCAILLERIE</text>
+  <rect x="178" y="193" width="136" height="5" rx="3" fill="#1556D6"/>
+  <rect x="314" y="193" width="54" height="5" rx="3" fill="#D90019"/>
+</svg>

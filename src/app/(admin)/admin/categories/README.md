@@ -1,3 +1,8 @@
+<!-- DISPOCEJOUR-README-BANNER -->
+<p align="center">
+  <img src="../../../../../docs/assets/readme-banner.svg" alt="DispoceJour.fr — bannière animée" width="100%" />
+</p>
+
 # Administration des catégories — prévue
 
 Emplacement réservé aux futurs écrans de création et d’organisation des catégories. Aucun écran n’est actif.
@@ -13,3 +18,8 @@ Aligner l’interface sur le modèle `categories` de la migration. Prévoir vali
 ## Pour le propriétaire
 
 La liste actuelle des catégories se modifie dans `src/lib/catalog.ts`. Ce dossier ne propose pas encore de gestion depuis un navigateur.
+
+<!-- DISPOCEJOUR-README-FOOTER -->
+<p align="center">
+  <img src="../../../../../docs/assets/readme-footer.svg" alt="DispoceJour.fr — pied de page animé" width="100%" />
+</p>

@@ -1,3 +1,8 @@
+<!-- DISPOCEJOUR-README-BANNER -->
+<p align="center">
+  <img src="../../../../docs/assets/readme-banner.svg" alt="DispoceJour.fr — bannière animée" width="100%" />
+</p>
+
 # Fiches produits — prévues
 
 Dossier parent réservé aux futures routes de fiches produit dans le groupe boutique.
@@ -9,3 +14,8 @@ Les fiches sont rendues par la route catch-all pour les URL `/produit/<id>`. Ell
 ## Pour les développeurs et le propriétaire
 
 Le contenu est statique et doit être validé avant publication commerciale. Les photos, disponibilité, variantes et prix en temps réel ne sont pas connectés.
+
+<!-- DISPOCEJOUR-README-FOOTER -->
+<p align="center">
+  <img src="../../../../docs/assets/readme-footer.svg" alt="DispoceJour.fr — pied de page animé" width="100%" />
+</p>

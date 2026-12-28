@@ -1,3 +1,8 @@
+<!-- DISPOCEJOUR-README-BANNER -->
+<p align="center">
+  <img src="../../../../docs/assets/readme-banner.svg" alt="DispoceJour.fr — bannière animée" width="100%" />
+</p>
+
 # Routes boutique du catalogue — prévues
 
 Emplacement prévu pour des pages de catalogue structurées dans le groupe `(shop)`. Aucune page ne s’y trouve encore.
@@ -13,3 +18,8 @@ Lors d’un déplacement, conserver les facettes dynamiques, le filtre de prix, 
 ## Pour le propriétaire
 
 Ce dossier n’ajoute pas de catalogue distinct ni de gestion de stock.
+
+<!-- DISPOCEJOUR-README-FOOTER -->
+<p align="center">
+  <img src="../../../../docs/assets/readme-footer.svg" alt="DispoceJour.fr — pied de page animé" width="100%" />
+</p>

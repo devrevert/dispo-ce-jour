@@ -1,3 +1,8 @@
+<!-- DISPOCEJOUR-README-BANNER -->
+<p align="center">
+  <img src="../docs/assets/readme-banner.svg" alt="DispoceJour.fr — bannière animée" width="100%" />
+</p>
+
 # Code source (`src/`)
 
 Le code de l’application se répartit entre les routes Next.js (`app/`), les composants React (`components/`), les utilitaires et données (`lib/`) et les types (`types/`).
@@ -19,3 +24,8 @@ Consulter le README de chaque sous-dossier avant de modifier son domaine. Vérif
 ## Pour le propriétaire
 
 Le code source est aujourd’hui le seul moyen de changer les produits, tarifs et contenus. Aucun écran de gestion n’est disponible ; les propositions de back-office sont décrites dans le README racine.
+
+<!-- DISPOCEJOUR-README-FOOTER -->
+<p align="center">
+  <img src="../docs/assets/readme-footer.svg" alt="DispoceJour.fr — pied de page animé" width="100%" />
+</p>

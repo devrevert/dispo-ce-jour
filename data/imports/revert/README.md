@@ -1,3 +1,8 @@
+<!-- DISPOCEJOUR-README-BANNER -->
+<p align="center">
+  <img src="../../../docs/assets/readme-banner.svg" alt="DispoceJour.fr — bannière animée" width="100%" />
+</p>
+
 # Imports du catalogue Revert
 
 Déposer ici les exports de catalogue autorisés (CSV ou Excel), sans les mélanger au code, aux migrations SQL ou aux images du site.
@@ -30,3 +35,8 @@ Si l’export Revert utilise d’autres colonnes, ne le renommer pas simplement 
 Lancer `npm run catalogue:import`. Le script valide tout le fichier et les catégories avant d’enregistrer les produits dans une transaction. Il crée les nouvelles références et met à jour les données provenant de l’export, sans écraser les réglages de mise en avant ni d’autorisation de réapprovisionnement définis dans le back-office.
 
 Ne pas importer un fichier dont les colonnes ou les règles de prix ne sont pas comprises. Les articles sans stock seront masqués de la boutique, sauf si leur réapprovisionnement est explicitement autorisé dans le back-office.
+
+<!-- DISPOCEJOUR-README-FOOTER -->
+<p align="center">
+  <img src="../../../docs/assets/readme-footer.svg" alt="DispoceJour.fr — pied de page animé" width="100%" />
+</p>

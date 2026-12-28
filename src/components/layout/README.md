@@ -1,3 +1,8 @@
+<!-- DISPOCEJOUR-README-BANNER -->
+<p align="center">
+  <img src="../../../docs/assets/readme-banner.svg" alt="DispoceJour.fr — bannière animée" width="100%" />
+</p>
+
 # Composants de mise en page
 
 ## `Header.tsx` et `CategoryNavigation.tsx`
@@ -17,3 +22,8 @@ Ces composants sont communs aux pages ; les modifications du header ou footer on
 ## Pour le propriétaire
 
 Les pages d’information peuvent être éditées et publiées depuis `/admin/contenu`. Les mentions légales et textes de vente restent à vérifier par REVERT. Le compte client permet la gestion des adresses et l’historique des commandes ; le panier est local et ne permet pas encore d’acheter.
+
+<!-- DISPOCEJOUR-README-FOOTER -->
+<p align="center">
+  <img src="../../../docs/assets/readme-footer.svg" alt="DispoceJour.fr — pied de page animé" width="100%" />
+</p>

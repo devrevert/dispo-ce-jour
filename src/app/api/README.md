@@ -1,3 +1,8 @@
+<!-- DISPOCEJOUR-README-BANNER -->
+<p align="center">
+  <img src="../../../docs/assets/readme-banner.svg" alt="DispoceJour.fr — bannière animée" width="100%" />
+</p>
+
 # API de l’application
 
 Les handlers HTTP Next.js exposent les fonctions de santé, catalogue public, comptes client et back-office catalogue. Les commandes et paiements ne sont pas encore disponibles.
@@ -21,3 +26,8 @@ Les routes d’écriture vérifient l’origine de la requête et l’identité/
 ## Fonctionnalités à venir
 
 Aucune API de création de commande, devis, paiement, webhook Stripe ou média n’est opérationnelle. Avant leur ajout, définir validation, autorisation, idempotence, journalisation, limites de débit et tests. Les ventes restent désactivées tant que les règles de livraison et de fiscalité ne sont pas approuvées.
+
+<!-- DISPOCEJOUR-README-FOOTER -->
+<p align="center">
+  <img src="../../../docs/assets/readme-footer.svg" alt="DispoceJour.fr — pied de page animé" width="100%" />
+</p>

@@ -1,3 +1,8 @@
+<!-- DISPOCEJOUR-README-BANNER -->
+<p align="center">
+  <img src="../../../docs/assets/readme-banner.svg" alt="DispoceJour.fr — bannière animée" width="100%" />
+</p>
+
 # Composants de pages boutique
 
 ## Composants présents
@@ -11,3 +16,8 @@
 Le catalogue public est chargé depuis PostgreSQL côté serveur puis transmis aux composants. Le panier et les favoris restent stockés dans `localStorage` ; le configurateur ajoute des lignes indicatives au panier. Ce panier n’est pas une commande, ne réserve pas de stock et ne doit pas être utilisé pour calculer un paiement.
 
 Le parcours d’achat reste désactivé. Les prix, frais, disponibilité et zones fiscales doivent être vérifiés par Revert avant tout encaissement.
+
+<!-- DISPOCEJOUR-README-FOOTER -->
+<p align="center">
+  <img src="../../../docs/assets/readme-footer.svg" alt="DispoceJour.fr — pied de page animé" width="100%" />
+</p>

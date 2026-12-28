@@ -1,3 +1,8 @@
+<!-- DISPOCEJOUR-README-BANNER -->
+<p align="center">
+  <img src="../../docs/assets/readme-banner.svg" alt="DispoceJour.fr — bannière animée" width="100%" />
+</p>
+
 # Images du site
 
 ## Logos
@@ -50,3 +55,8 @@ Les anciennes photos `i1.jpg` à `i14.jpg` correspondent aux familles suivantes 
 Tous les fichiers de ce dossier sont publics, servis à partir de `/images/` et versionnés avec le code. Pour ajouter une image de catégorie, la placer dans le dossier correspondant, ajouter ou modifier sa clé dans `category-navigation.ts`, puis vérifier les pages de navigation et de catalogue sur ordinateur et mobile.
 
 Les photos de catégories illustrent des familles de produits ; elles ne sont pas des visuels contractuels d’articles. Les cartes produit peuvent utiliser d’autres illustrations. Pour une photo produit, utiliser un fichier autorisé lié explicitement à la référence concernée et fournir un texte alternatif adapté. Aucun import média ni écran de gestion d’images n’est disponible.
+
+<!-- DISPOCEJOUR-README-FOOTER -->
+<p align="center">
+  <img src="../../docs/assets/readme-footer.svg" alt="DispoceJour.fr — pied de page animé" width="100%" />
+</p>
