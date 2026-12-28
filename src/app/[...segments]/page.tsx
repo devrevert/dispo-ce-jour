@@ -4,6 +4,7 @@ import { StorePages } from "@/components/pages/StorePages";
 import { getPublicProducts } from "@/lib/store-catalog";
 import { getPublishedSitePage } from "@/lib/site-content";
 import { isEditableSitePageSlug, SITE_PAGE_ROUTE_ALIASES } from "@/lib/site-content-contract";
+import { isArticleSlug } from "@/lib/articles";
 
 const STATIC_ROUTES = [
   "panier",
@@ -97,10 +98,11 @@ export default async function StoreRoutePage({
   const isStatic =
     STATIC_ROUTES.includes(route) ||
     Boolean(legacyPage && legacyPages.includes(legacyPage));
+  const isArticleRoute = segments.length === 2 && segments[0] === "conseils" && isArticleSlug(segments[1]);
   const pageSlug = SITE_PAGE_ROUTE_ALIASES[route] ?? (isEditableSitePageSlug(route) ? route : null);
   const cmsPage = pageSlug ? await getPublishedSitePage(pageSlug) : null;
 
-  if (!isCategory && !isProduct && !unavailableProductRoute && !isStatic) {
+  if (!isCategory && !isProduct && !unavailableProductRoute && !isStatic && !isArticleRoute) {
     notFound();
   }
 

@@ -6,6 +6,9 @@ import { useRouter } from "next/navigation";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { HomeCategoryHero } from "@/components/layout/HomeCategoryHero";
+import { PrimaryNav } from "@/components/layout/PrimaryNav";
+import { SmartSearchBanner } from "@/components/layout/SmartSearchBanner";
+import { AnnouncementBanner } from "@/components/layout/AnnouncementBanner";
 import { getCategoryImage, getSubcategoryImage } from "@/lib/category-navigation";
 import {
   CATEGORIES,
@@ -33,8 +36,6 @@ interface HomePageClientProps {
 
 export function HomePageClient({ initialProducts, catalogUnavailable: initialCatalogUnavailable }: HomePageClientProps) {
   const router = useRouter();
-  const [menuClosed, setMenuClosed] = useState(true);
-  const [menuCollapsed, setMenuCollapsed] = useState(false);
   const [activeTab, setActiveTab] = useState<ProductTab>("populaire");
   const [showAbout, setShowAbout] = useState(false);
   const [showToTop, setShowToTop] = useState(false);
@@ -44,29 +45,10 @@ export function HomePageClient({ initialProducts, catalogUnavailable: initialCat
   const isLiveSearchOpen = Boolean(liveSearchQuery.trim());
 
   useEffect(() => {
-    let lastY = window.scrollY;
-    const onScroll = () => {
-      const y = window.scrollY;
-      setShowToTop(y > 500);
-      if (window.matchMedia("(max-width: 860px)").matches) {
-        if (y > 120 && y > lastY) setMenuClosed(true);
-        setMenuCollapsed(false);
-      } else if (y > 120 && y > lastY) {
-        setMenuCollapsed(true);
-      } else if (y < lastY - 8 || y < 80) {
-        setMenuCollapsed(false);
-      }
-      lastY = y;
-    };
-    const onResize = () => {
-      if (window.matchMedia("(max-width: 860px)").matches) setMenuCollapsed(false);
-    };
+    const onScroll = () => setShowToTop(window.scrollY > 500);
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onResize);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onResize);
-    };
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   useEffect(() => {
@@ -143,34 +125,13 @@ export function HomePageClient({ initialProducts, catalogUnavailable: initialCat
         onSearchChange={setLiveSearchQuery}
       />
 
-      <div className={`menu ${menuClosed ? "is-closed" : "is-open"}${menuCollapsed ? " is-collapsed" : ""}`}>
-        <button
-          className="mobile-menu-toggle"
-          type="button"
-          aria-label={menuClosed ? "Ouvrir le menu" : "Fermer le menu"}
-          aria-controls="primary-menu"
-          aria-expanded={!menuClosed}
-          onClick={() => setMenuClosed((closed) => !closed)}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d={menuClosed ? "M3 6h18M3 12h18M3 18h18" : "M6 6l12 12M18 6 6 18"} />
-          </svg>
-        </button>
-        {!menuClosed && (
-          <button className="menu-backdrop" type="button" aria-label="Fermer le menu" onClick={() => setMenuClosed(true)} />
-        )}
-        <nav id="primary-menu" aria-label="Navigation principale" onClick={() => setMenuClosed(true)}>
-          <a href="#r-tout">Catalogue</a>
-          <Link href="/catalogue/electricite">Électricité</Link>
-          <Link href="/catalogue/quincaillerie-serrurerie">Serrurerie</Link>
-          <Link href="/catalogue/visserie-consommables">Visserie &amp; Consommables</Link>
-          <Link href="/conseils">Conseils et guides</Link>
-          <Link href="/services">Services</Link>
-          <a href="#promos" className="promo" onClick={() => setActiveTab("promotion")}>Promos</a>
-        </nav>
-      </div>
+      <PrimaryNav />
+
+      {!isLiveSearchOpen && <SmartSearchBanner />}
 
       {!isLiveSearchOpen && <HomeCategoryHero />}
+
+      {!isLiveSearchOpen && <AnnouncementBanner />}
 
       {liveSearchQuery.trim() && (
           <div className="hnav" id="live-search-results" role="region" aria-label={`Résultats instantanés pour ${liveSearchQuery}`}>
@@ -231,31 +192,6 @@ export function HomePageClient({ initialProducts, catalogUnavailable: initialCat
             </Link>
           </div>
         )}
-
-      <section className="xfint" id="services" aria-label="Recherche intelligente">
-        <div className="xfband">
-          <div className="xfcopy">
-            <p className="xfkicker">RECHERCHE INTELLIGENTE</p>
-            <h2>Vous ne savez pas par où commencer&nbsp;?</h2>
-            <p className="xfdesc">
-              Choisissez votre catégorie, précisez votre besoin et laissez le guide vous orienter. Pas besoin de connaître la référence.
-            </p>
-          </div>
-          <button className="xgo xfmagic" type="button" onClick={() => router.push("/recherche-guide")}>
-            <span className="xfmagic-icon" aria-hidden="true">
-              <svg viewBox="0 0 48 48" fill="none">
-                <circle cx="21" cy="21" r="12" />
-                <path d="m30 30 10 10M21 15v12M15 21h12M35 7v7M31.5 10.5h7" />
-              </svg>
-            </span>
-            <span className="xfmagic-copy">
-              <strong>Trouver mon produit</strong>
-              <small>Répondre à quelques questions</small>
-            </span>
-            <span className="xfmagic-arrow" aria-hidden="true">→</span>
-          </button>
-        </div>
-      </section>
 
       {(catalogProducts.length > 0 || catalogUnavailable) && <section id="r-tout" className="vit-sec" aria-label="Sélection de produits">
         <div id="catalogue" className="vit-wrap">

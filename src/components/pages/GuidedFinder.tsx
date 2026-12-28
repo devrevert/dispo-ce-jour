@@ -1,221 +1,23 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
   CATEGORIES,
   CATEGORY_SUBCATEGORIES,
   getCatalogCategoryPath,
-  normalizeCatalogSearch,
   type StoreProduct,
 } from "@/lib/catalog";
 import { getCategoryImage, getSubcategoryImage } from "@/lib/category-navigation";
+import { getQuestionsForCategory, recommendProducts } from "@/lib/guided-finder";
+import type { FinderQuestion } from "@/lib/guided-finder";
 
 interface GuidedFinderProps {
   onClose: () => void;
   initialCategorySlug?: string;
   initialSubcategorySlug?: string;
   products: StoreProduct[];
-}
-
-interface AnswerOption {
-  label: string;
-  value: string;
-  terms?: string[];
-}
-
-interface GuideQuestion {
-  id: string;
-  title: string;
-  description: string;
-  options: AnswerOption[];
-}
-
-const LOCATION_OPTIONS: AnswerOption[] = [
-  { label: "À l’intérieur", value: "interieur", terms: ["intérieur", "intérieur", "maison", "pièce"] },
-  { label: "À l’extérieur", value: "exterieur", terms: ["extérieur", "jardin", "façade", "portail"] },
-  { label: "Au sol ou sur le terrain", value: "sol", terms: ["sol", "terrain", "enterré", "chantier"] },
-  { label: "En hauteur ou sur un toit", value: "hauteur", terms: ["toit", "toiture", "hauteur", "extérieur"] },
-  { label: "À l’intérieur et à l’extérieur", value: "mixte", terms: ["intérieur", "extérieur", "polyvalent"] },
-  { label: "Je ne sais pas encore", value: "any" },
-];
-
-const PLACE_OPTIONS: Record<string, AnswerOption[]> = {
-  eclairage: [
-    { label: "Salon ou pièce de vie", value: "salon", terms: ["salon", "pièce", "intérieur"] },
-    { label: "Cuisine ou salle de bain", value: "cuisine", terms: ["cuisine", "salle de bain", "humide"] },
-    { label: "Jardin, terrasse ou façade", value: "jardin", terms: ["jardin", "terrasse", "façade", "extérieur"] },
-    { label: "Atelier ou chantier", value: "atelier", terms: ["atelier", "chantier", "portatif"] },
-    { label: "Autre endroit", value: "any" },
-  ],
-  conduits: [
-    { label: "Dans un mur ou une cloison", value: "mur", terms: ["mur", "cloison", "encastré"] },
-    { label: "En apparent dans une pièce", value: "piece", terms: ["intérieur", "apparent", "moulure"] },
-    { label: "Au sol ou enterré", value: "sol", terms: ["sol", "enterré", "terrain"] },
-    { label: "En extérieur ou sur une toiture", value: "toiture", terms: ["extérieur", "toiture", "toit"] },
-    { label: "Je ne sais pas encore", value: "any" },
-  ],
-  appareillage: [
-    { label: "Tableau électrique", value: "tableau", terms: ["tableau", "modulaire", "disjoncteur"] },
-    { label: "Prise ou commande murale", value: "mural", terms: ["prise", "interrupteur", "mural"] },
-    { label: "Installation extérieure", value: "exterieur", terms: ["extérieur", "étanche", "ip"] },
-    { label: "Je ne sais pas encore", value: "any" },
-  ],
-  mesure: [
-    { label: "Contrôler une installation électrique", value: "electrique", terms: ["électrique", "tension", "courant"] },
-    { label: "Mesurer une distance ou un niveau", value: "distance", terms: ["distance", "niveau", "laser"] },
-    { label: "Détecter un élément ou un signal", value: "detection", terms: ["détecteur", "détection", "repérer"] },
-    { label: "Je ne sais pas encore", value: "any" },
-  ],
-  cables: [
-    { label: "Dans le logement ou le local", value: "interieur", terms: ["intérieur", "logement", "local"] },
-    { label: "Dans le jardin ou en extérieur", value: "exterieur", terms: ["extérieur", "jardin", "étanche"] },
-    { label: "Sur un chantier", value: "chantier", terms: ["chantier", "enrouleur", "protection"] },
-    { label: "Je ne sais pas encore", value: "any" },
-  ],
-  "portes-fenetres": [
-    { label: "Porte d’entrée", value: "entree", terms: ["entrée", "porte"] },
-    { label: "Porte intérieure", value: "interieur", terms: ["intérieur", "porte"] },
-    { label: "Fenêtre, baie ou volet", value: "fenetre", terms: ["fenêtre", "baie", "volet"] },
-    { label: "Autre accès", value: "any" },
-  ],
-  serrures: [
-    { label: "Porte d’entrée", value: "entree", terms: ["entrée", "porte", "sécurité"] },
-    { label: "Porte intérieure", value: "interieur", terms: ["intérieur", "porte"] },
-    { label: "Portail ou cadenas", value: "portail", terms: ["portail", "cadenas", "extérieur"] },
-    { label: "Je ne sais pas encore", value: "any" },
-  ],
-  cylindres: [
-    { label: "Remplacer un cylindre existant", value: "remplacement", terms: ["remplacer", "cylindre", "barillet"] },
-    { label: "Renforcer la sécurité", value: "securite", terms: ["sécurité", "renforcé", "protection"] },
-    { label: "Accéder sans clé classique", value: "connecte", terms: ["connecté", "empreinte", "bluetooth"] },
-    { label: "Je ne sais pas encore", value: "any" },
-  ],
-  "controle-acces": [
-    { label: "Maison individuelle", value: "maison", terms: ["maison", "entrée"] },
-    { label: "Immeuble ou copropriété", value: "immeuble", terms: ["immeuble", "collectif", "interphone"] },
-    { label: "Local professionnel", value: "professionnel", terms: ["professionnel", "entreprise", "accès"] },
-    { label: "Portail ou accès extérieur", value: "portail", terms: ["portail", "extérieur"] },
-    { label: "Je ne sais pas encore", value: "any" },
-  ],
-  portails: [
-    { label: "Portail coulissant", value: "coulissant", terms: ["coulissant", "guides"] },
-    { label: "Portail battant", value: "battant", terms: ["battant", "charnière"] },
-    { label: "Porte de garage ou clôture", value: "garage", terms: ["garage", "clôture"] },
-    { label: "Je ne sais pas encore", value: "any" },
-  ],
-  coffres: [
-    { label: "Protéger des objets de valeur", value: "valeurs", terms: ["coffre-fort", "sécurité", "code"] },
-    { label: "Ranger des clés", value: "cles", terms: ["clés", "armoire", "boîte à clés"] },
-    { label: "Je ne sais pas encore", value: "any" },
-  ],
-  "boites-lettres": [
-    { label: "Maison individuelle", value: "individuelle", terms: ["individuelle", "maison"] },
-    { label: "Immeuble ou copropriété", value: "collective", terms: ["collective", "immeuble"] },
-    { label: "Accessoires ou remplacement", value: "accessoires", terms: ["accessoire", "serrure", "porte"] },
-    { label: "Je ne sais pas encore", value: "any" },
-  ],
-  agencement: [
-    { label: "Meuble ou agencement intérieur", value: "meuble", terms: ["meuble", "agencement", "charnière"] },
-    { label: "Rangement ou déplacement", value: "rangement", terms: ["rangement", "roulette", "pied"] },
-    { label: "Fixer ou assembler", value: "fixer", terms: ["fixation", "visserie", "support"] },
-    { label: "Je ne sais pas encore", value: "any" },
-  ],
-  "visserie-fixations": [
-    { label: "Bois ou agencement", value: "bois", terms: ["bois", "agencement", "meuble"] },
-    { label: "Métal", value: "metal", terms: ["métal", "acier", "inox"] },
-    { label: "Maçonnerie ou béton", value: "maconnerie", terms: ["béton", "maçonnerie", "cheville"] },
-    { label: "Je ne sais pas encore", value: "any" },
-  ],
-  "adhesifs-isolants": [
-    { label: "Isoler ou protéger un raccord", value: "isoler", terms: ["isolant", "isoler", "protection"] },
-    { label: "Fixer ou maintenir", value: "fixer", terms: ["fixation", "adhésif", "attache"] },
-    { label: "Je ne sais pas encore", value: "any" },
-  ],
-  "piles-batteries": [
-    { label: "Appareil du quotidien", value: "quotidien", terms: ["pile", "alcaline", "appareil"] },
-    { label: "Outil ou équipement professionnel", value: "pro", terms: ["batterie", "outil", "rechargeable"] },
-    { label: "Je ne sais pas encore", value: "any" },
-  ],
-  "protection-epi": [
-    { label: "Protéger les mains", value: "mains", terms: ["gant", "mains", "protection"] },
-    { label: "Protéger les yeux ou la tête", value: "tete", terms: ["lunettes", "visière", "casque"] },
-    { label: "Protéger le corps ou les pieds", value: "corps", terms: ["vêtement", "chaussure", "protection"] },
-    { label: "Je ne sais pas encore", value: "any" },
-  ],
-  raccordement: [
-    { label: "Raccorder des fils ou câbles", value: "fils", terms: ["fil", "câble", "raccordement"] },
-    { label: "Connecter un appareil", value: "appareil", terms: ["connecteur", "connexion", "appareil"] },
-    { label: "Je ne sais pas encore", value: "any" },
-  ],
-  "rubans-attaches": [
-    { label: "Regrouper des câbles", value: "cables", terms: ["câble", "attache", "collier"] },
-    { label: "Repérer ou marquer", value: "marquage", terms: ["marquage", "repérage", "ruban"] },
-    { label: "Je ne sais pas encore", value: "any" },
-  ],
-  "visserie-consommables": [
-    { label: "Bois ou agencement", value: "bois", terms: ["bois", "agencement", "meuble"] },
-    { label: "Métal", value: "metal", terms: ["métal", "acier", "inox"] },
-    { label: "Maçonnerie ou béton", value: "maconnerie", terms: ["béton", "maçonnerie", "cheville"] },
-    { label: "Équipement de protection", value: "epi", terms: ["protection", "epi", "gant"] },
-    { label: "Je cherche un consommable", value: "consommable" },
-    { label: "Je ne sais pas encore", value: "any" },
-  ],
-};
-
-const DEFAULT_PLACE_OPTIONS: AnswerOption[] = [
-  { label: "Maison ou appartement", value: "maison", terms: ["maison", "logement", "intérieur"] },
-  { label: "Garage ou atelier", value: "atelier", terms: ["garage", "atelier", "chantier"] },
-  { label: "Jardin ou accès extérieur", value: "jardin", terms: ["jardin", "extérieur", "portail"] },
-  { label: "Local professionnel", value: "professionnel", terms: ["professionnel", "chantier", "atelier"] },
-  { label: "Je ne sais pas encore", value: "any" },
-];
-
-const PRIORITY_OPTIONS: AnswerOption[] = [
-  { label: "La simplicité d’installation", value: "installation", terms: ["installation", "simple", "facile"] },
-  { label: "La robustesse", value: "robustesse", terms: ["robuste", "sécurité", "renforcé"] },
-  { label: "Les fonctionnalités", value: "fonctionnalites", terms: ["connecté", "fonction", "réglable"] },
-  { label: "Le prix", value: "prix", terms: ["prix", "économique", "lot"] },
-  { label: "Pas de préférence", value: "any" },
-];
-
-const BUDGET_OPTIONS: AnswerOption[] = [
-  { label: "Tous les prix", value: "all" },
-  { label: "Moins de 20 €", value: "under-20" },
-  { label: "De 20 à 50 €", value: "20-50" },
-  { label: "Plus de 50 €", value: "over-50" },
-  { label: "Je ne sais pas encore", value: "all" },
-];
-
-function makeQuestions(categorySlug: string): GuideQuestion[] {
-  const placeOptions = PLACE_OPTIONS[categorySlug] ?? DEFAULT_PLACE_OPTIONS;
-  return [
-    {
-      id: "location",
-      title: "Où sera utilisé votre matériel ?",
-      description: "Cela nous aide à repérer les produits adaptés à leur environnement.",
-      options: LOCATION_OPTIONS,
-    },
-    {
-      id: "place",
-      title: categorySlug === "eclairage" ? "Quelle pièce ou zone voulez-vous équiper ?" : "Quel endroit ou type de pose correspond à votre besoin ?",
-      description: "Choisissez la réponse la plus proche. Vous pourrez revenir à cette étape.",
-      options: placeOptions,
-    },
-    {
-      id: "priority",
-      title: "Qu’est-ce qui compte le plus pour vous ?",
-      description: "Nous utiliserons ce critère pour classer les produits proposés.",
-      options: PRIORITY_OPTIONS,
-    },
-    {
-      id: "budget",
-      title: "Quel budget souhaitez-vous prévoir ?",
-      description: "Cette étape est facultative : vous pouvez afficher tous les prix.",
-      options: BUDGET_OPTIONS,
-    },
-  ];
 }
 
 function illustrationFor(slug: string | undefined, familySlug?: string) {
@@ -261,7 +63,9 @@ export function GuidedFinder({ onClose, initialCategorySlug, initialSubcategoryS
     : [];
   const category = CATEGORIES.find((item) => item.slug === categorySlug);
   const subcategories = categorySlug ? CATEGORY_SUBCATEGORIES[categorySlug] ?? [] : [];
-  const questions = useMemo(() => categorySlug ? makeQuestions(categorySlug) : [], [categorySlug]);
+  const questions: FinderQuestion[] = categorySlug
+    ? getQuestionsForCategory(categorySlug, category ? category.name.toLocaleLowerCase("fr-FR") : "produit")
+    : [];
   const currentQuestion = questions[questionIndex];
   const selectedSubcategory = subcategories.find((item) => item.slug === subcategorySlug);
 
@@ -270,32 +74,9 @@ export function GuidedFinder({ onClose, initialCategorySlug, initialSubcategoryS
     ? familyProducts.filter((product) => product.subcategory === subcategorySlug)
     : familyProducts;
   const recommendationPool = scopedProducts.length > 0 ? scopedProducts : familyProducts;
-  const affordableProducts = recommendationPool.filter((product) => {
-    const budget = answers.budget ?? "all";
-    if (budget === "under-20") return product.price !== undefined && product.price < 20;
-    if (budget === "20-50") return product.price !== undefined && product.price >= 20 && product.price <= 50;
-    if (budget === "over-50") return product.price !== undefined && product.price > 50;
-    return true;
-  });
-  const recommendations = useMemo(() => {
-    const selectedOptions = questions
-      .filter((question) => question.id !== "budget")
-      .map((question) => question.options.find((option) => option.value === answers[question.id]))
-      .filter((option): option is AnswerOption => Boolean(option?.terms?.length));
-    const scored = affordableProducts.map((product) => {
-      const productText = normalizeCatalogSearch([
-        product.name,
-        product.description,
-        ...(product.features ?? []),
-        ...Object.values(product.attributes ?? {}),
-      ].filter(Boolean).join(" "));
-      const score = selectedOptions.reduce((sum, option) => sum + (option.terms?.some((term) => productText.includes(normalizeCatalogSearch(term))) ? 1 : 0), 0);
-      return { product, score };
-    });
-    const contextualMatches = scored.filter((result) => result.score > 0);
-    const ranked = contextualMatches.length > 0 ? contextualMatches : scored;
-    return ranked.sort((a, b) => b.score - a.score || (a.product.price ?? Number.MAX_SAFE_INTEGER) - (b.product.price ?? Number.MAX_SAFE_INTEGER));
-  }, [answers, affordableProducts, questions]);
+  const recommendation = recommendProducts(recommendationPool, questions, answers);
+  const recommendations = recommendation.products;
+  const hasBudgetConstraint = Boolean(answers.budget) && answers.budget !== "any";
 
   const selectCategory = (slug: string) => {
     setCategorySlug(slug);
@@ -312,10 +93,10 @@ export function GuidedFinder({ onClose, initialCategorySlug, initialSubcategoryS
     setShowResults(false);
   };
 
-  const answerQuestion = (question: GuideQuestion, option: AnswerOption) => {
+  const answerQuestion = (question: FinderQuestion, value: string) => {
     const nextAnswers = { ...answers };
     questions.slice(questionIndex + 1).forEach((laterQuestion) => delete nextAnswers[laterQuestion.id]);
-    nextAnswers[question.id] = option.value;
+    nextAnswers[question.id] = value;
     setAnswers(nextAnswers);
     if (questionIndex >= questions.length - 1) setShowResults(true);
     else setQuestionIndex((index) => index + 1);
@@ -324,7 +105,7 @@ export function GuidedFinder({ onClose, initialCategorySlug, initialSubcategoryS
   const goBack = () => {
     if (showResults) {
       setShowResults(false);
-      setQuestionIndex(questions.length - 1);
+      setQuestionIndex(Math.max(0, questions.length - 1));
       return;
     }
     if (questionIndex > 0) {
@@ -349,8 +130,7 @@ export function GuidedFinder({ onClose, initialCategorySlug, initialSubcategoryS
           </div>
           <button className="finder-close" type="button" aria-label="Quitter la recherche intelligente" onClick={onClose}>×</button>
         </div>
-
-        {!group && !category && (
+{!group && !category && (
           <>
             <button className="finder-back finder-back-start" type="button" onClick={onClose}>← Retour</button>
             <p className="finder-intro">Répondez à quelques questions : nous vous orienterons vers les produits qui correspondent à votre besoin.</p>
@@ -418,10 +198,10 @@ export function GuidedFinder({ onClose, initialCategorySlug, initialSubcategoryS
             <p className="finder-context">{category.name}{selectedSubcategory ? ` · ${selectedSubcategory.name}` : ""}</p>
             <button className="finder-back" type="button" onClick={goBack}>← {questionIndex === 0 ? "Modifier le type de produit" : "Étape précédente"}</button>
             <h2 className="finder-step-title">{currentQuestion.title}</h2>
-            <p className="finder-intro">{currentQuestion.description}</p>
+            <p className="finder-intro">{currentQuestion.help}</p>
             <div className="finder-answer-list" role="group" aria-label={currentQuestion.title}>
               {currentQuestion.options.map((option) => (
-                <button className="finder-answer" type="button" key={`${currentQuestion.id}-${option.value}-${option.label}`} onClick={() => answerQuestion(currentQuestion, option)}>
+                <button className="finder-answer" type="button" key={`${currentQuestion.id}-${option.value}`} onClick={() => answerQuestion(currentQuestion, option.value)}>
                   <span>{option.label}</span><span aria-hidden="true">→</span>
                 </button>
               ))}
@@ -446,13 +226,16 @@ export function GuidedFinder({ onClose, initialCategorySlug, initialSubcategoryS
             {selectedSubcategory && scopedProducts.length === 0 && familyProducts.length > 0 && (
               <p className="finder-notice">Aucune fiche n’est encore reliée à cette sous-catégorie. Voici les produits disponibles dans la famille pour vous aider à poursuivre.</p>
             )}
-            {answers.budget && answers.budget !== "all" && affordableProducts.length === 0 && (
+            {hasBudgetConstraint && recommendations.length === 0 && (
               <p className="finder-notice">Aucun produit renseigné ne correspond à ce budget. Revenez à l’étape précédente pour élargir le budget.</p>
+            )}
+            {recommendation.isRelaxed && recommendations.length > 0 && recommendation.answeredCount > 0 && (
+              <p className="finder-notice">Aucun produit ne cumule tous vos critères : voici ceux qui s’en approchent le plus.</p>
             )}
             <p className="finder-result-count" role="status">{recommendations.length} produit{recommendations.length === 1 ? "" : "s"} à découvrir</p>
             {recommendations.length > 0 ? (
               <ul className="finder-results">
-                {recommendations.map(({ product }) => {
+                {recommendations.map((product) => {
                   const image = product.imageUrl ?? illustrationFor(product.category);
                   return (
                     <li key={product.id}>
@@ -470,7 +253,7 @@ export function GuidedFinder({ onClose, initialCategorySlug, initialSubcategoryS
               </ul>
             ) : (
               <div className="finder-empty">
-                <p>{answers.budget && answers.budget !== "all"
+                <p>{hasBudgetConstraint
                   ? "Aucun produit renseigné ne correspond à ce budget."
                   : "Aucun produit n’est renseigné dans cette famille pour le moment."}</p>
                 <p>Vous pouvez modifier vos réponses ou parcourir le catalogue.</p>

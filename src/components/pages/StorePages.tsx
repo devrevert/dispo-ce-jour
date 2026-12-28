@@ -5,9 +5,13 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
+import { PrimaryNav } from "@/components/layout/PrimaryNav";
 import { CategoryNavigation } from "@/components/layout/CategoryNavigation";
 import { CylinderConfigurator } from "@/components/pages/CylinderConfigurator";
 import { GuidedFinder } from "@/components/pages/GuidedFinder";
+import { ArticlesList } from "@/components/pages/ArticlesList";
+import { ArticleDetail } from "@/components/pages/ArticleDetail";
+import { getArticle } from "@/lib/articles";
 import { getCategoryBannerImage, getCategoryImage, getSubcategoryImage } from "@/lib/category-navigation";
 import {
   CATEGORIES,
@@ -208,7 +212,6 @@ export function StorePages({ route: rawRoute, query, guideCategory, guideSubcate
   const [quantity, setQuantity] = useState(1);
   const [activeFilters, setActiveFilters] = useState<Record<string, string[]>>({});
   const [catalogPage, setCatalogPage] = useState(0);
-  const [menuClosed, setMenuClosed] = useState(true);
   const [liveSearchQuery, setLiveSearchQuery] = useState(query);
   const [checkoutSimulationComplete, setCheckoutSimulationComplete] = useState(false);
 
@@ -226,7 +229,6 @@ export function StorePages({ route: rawRoute, query, guideCategory, guideSubcate
     setActiveFilters({});
     setCatalogPage(0);
     setLiveSearchQuery(query);
-    setMenuClosed(true);
   }, [query, route]);
 
   useEffect(() => {
@@ -241,19 +243,6 @@ export function StorePages({ route: rawRoute, query, guideCategory, guideSubcate
     });
     return () => window.cancelAnimationFrame(frame);
   }, [route]);
-
-  useEffect(() => {
-    let lastY = window.scrollY;
-    const handleScroll = () => {
-      const currentY = window.scrollY;
-      if (window.matchMedia("(max-width: 860px)").matches && currentY > 120 && currentY > lastY) {
-        setMenuClosed(true);
-      }
-      lastY = currentY;
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
 
   const toggleFavorite = (id: number) => {
     const key = String(id);
@@ -678,7 +667,7 @@ export function StorePages({ route: rawRoute, query, guideCategory, guideSubcate
 
   const normalizedRoute = route.startsWith("page/") ? route : route;
   const isCatalogRoute = normalizedRoute === "catalogue" || normalizedRoute.startsWith("catalogue/") || normalizedRoute === "promotions";
-  const isTunnelRoute = normalizedRoute === "configurateur-cylindre" || normalizedRoute === "recherche-guide";
+  const showCategoryNavigation = normalizedRoute === "catalogue" || normalizedRoute === "catalogue/tout";
   const productId = normalizedRoute.startsWith("produit/") ? Number(normalizedRoute.split("/")[1]) : 0;
   const info = INFORMATION_PAGES[normalizedRoute];
   let content;
@@ -749,6 +738,13 @@ export function StorePages({ route: rawRoute, query, guideCategory, guideSubcate
         onClose={() => router.push(initialGuideCategory ? getCatalogCategoryPath(initialGuideCategory, initialGuideSubcategory) : "/")}
       />
     );
+  } else if (normalizedRoute === "conseils" && !cmsPage) {
+    content = <ArticlesList />;
+  } else if (normalizedRoute.startsWith("conseils/")) {
+    const article = getArticle(normalizedRoute.slice("conseils/".length));
+    content = article
+      ? <ArticleDetail article={article} />
+      : <div className="xpg"><h1>Guide introuvable</h1><Link className="xbtn" href="/conseils">Tous les guides</Link></div>;
   } else if (normalizedRoute === "compte") {
     const handleLogin = (event: FormEvent<HTMLFormElement>) => {
       event.preventDefault();
@@ -819,30 +815,8 @@ export function StorePages({ route: rawRoute, query, guideCategory, guideSubcate
   return (
     <>
       <Header searchQuery={liveSearchQuery} onSearchChange={setLiveSearchQuery} />
-      <nav className={`route-nav ${menuClosed ? "is-closed" : "is-open"}`} aria-label="Navigation principale">
-        <button
-          className="mobile-menu-toggle"
-          type="button"
-          aria-label={menuClosed ? "Ouvrir le menu" : "Fermer le menu"}
-          aria-controls="primary-menu"
-          aria-expanded={!menuClosed}
-          onClick={() => setMenuClosed((closed) => !closed)}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d={menuClosed ? "M3 6h18M3 12h18M3 18h18" : "M6 6l12 12M18 6 6 18"} />
-          </svg>
-        </button>
-        {!menuClosed && (
-          <button className="menu-backdrop" type="button" aria-label="Fermer le menu" onClick={() => setMenuClosed(true)} />
-        )}
-        <div className="route-nav-links" id="primary-menu" onClick={() => setMenuClosed(true)}>
-          <Link href="/catalogue">Catalogue</Link>
-          <Link href="/conseils">Conseils et guides</Link>
-          <Link href="/services">Services</Link>
-          <Link href="/promotions">Promotions</Link>
-        </div>
-      </nav>
-      {!isTunnelRoute && <CategoryNavigation />}
+      <PrimaryNav />
+      {showCategoryNavigation && <CategoryNavigation />}
       {catalogUnavailable && (
         <p className="catalog-status" role="status">
           Le catalogue de produits est momentanément indisponible. Réessayez après le rétablissement du service.
