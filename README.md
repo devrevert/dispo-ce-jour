@@ -1,27 +1,21 @@
 <p align="center">
-  <a href="https://dispocejour.fr">
+  <a href="assets/header-banner.svg">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="assets/1000018185.png" />
-      <source media="(prefers-color-scheme: light)" srcset="assets/1000018184.png" />
-      <img src="assets/1000018184.png" width="230" alt="DispoceJour.fr" />
+      <source media="(prefers-color-scheme: dark)" srcset="assets/header-banner-dark.gif" />
+      <source media="(prefers-color-scheme: light)" srcset="assets/header-banner-light.gif" />
+      <img src="assets/header-banner-light.gif" alt="DispoceJour.fr" width="100%" />
     </picture>
   </a>
 </p>
 
 <p align="center">
-  <a href="assets/header-banner.svg">
-    <img src="assets/header-banner.gif" alt="" width="100%" />
-  </a>
-</p>
-
-<p align="center">
-  <img src="https://readme-typing-svg.demolab.com?font=Montserrat&weight=700&size=20&duration=3200&pause=1600&color=FFC107&center=true&vCenter=true&width=1000&height=42&lines=Boutique%20web%20de%20mat%C3%A9riel%20%C3%A9lectrique%2C%20%C3%A9clairage%20et%20quincaillerie-serrurerie" alt="" />
+  <img src="https://readme-typing-svg.demolab.com?font=Montserrat&weight=700&size=20&duration=3200&pause=1600&color=FFC107&center=true&vCenter=true&width=1000&height=42&lines=Boutique%20web%20de%20mat%C3%A9riel%20%C3%A9lectrique%2C%20visserie%20et%20quincaillerie-serrurerie" alt="" />
 </p>
 
 <p align="center">
   <a href="#architecture"><img src="https://img.shields.io/badge/Next.js-App_Router-0D1117?style=for-the-badge&logo=nextdotjs&logoColor=FACC15" alt="Next.js — App Router" /></a>
-  <a href="#architecture"><img src="https://img.shields.io/badge/TypeScript-TypeScript-FFC107?style=for-the-badge&logo=typescript&logoColor=000000" alt="TypeScript" /></a>
-  <a href="#architecture"><img src="https://img.shields.io/badge/PostgreSQL-PostgreSQL-9CA3AF?style=for-the-badge&logo=postgresql&logoColor=0D1117" alt="PostgreSQL" /></a>
+  <a href="#architecture"><img src="https://img.shields.io/badge/Stack-TypeScript-FFC107?style=for-the-badge&logo=typescript&logoColor=000000" alt="TypeScript" /></a>
+  <a href="#architecture"><img src="https://img.shields.io/badge/Database-PostgreSQL-9CA3AF?style=for-the-badge&logo=postgresql&logoColor=0D1117" alt="PostgreSQL" /></a>
 </p>
 
 # DispoceJour.fr
